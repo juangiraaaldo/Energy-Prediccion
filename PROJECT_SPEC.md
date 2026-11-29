@@ -1,0 +1,279 @@
+# PROJECT_SPEC.md — Energy-Prediccion
+
+> **Etapa SDD:** 2. Especificación  
+> **Propósito:** definir qué construir, para quién, con qué requisitos y cómo comprobarlo.
+
+| Campo | Valor |
+|---|---|
+| Proyecto | Energy-Prediccion |
+| Versión | 1.1 |
+| Responsable | Juan José Giraldo, Juan Andrés Isaza |
+| Fecha | 2026/11/29 |
+| Estado | Borrador |
+
+## 1. Descripción general
+
+Aplicativo web de predicción aproximada de consumo energético para una casa, donde el usuario interactúa con un modelo 3D de la vivienda y los electrodomésticos para estimar el consumo energético y la carga térmica en distintos periodos (minutos hasta 60 min en gráfica progresiva, y proyecciones en días, semanas o meses). El modelo predictivo se construye con Python, `pandas`, `numpy` y `Scikit-learn` usando obligatoriamente el algoritmo KNN, apoyado en un dashboard con Highcharts, interfaz con React y MUI, base de datos en PostgreSQL, API documentada con Swagger y despliegue en Vercel, Render y Supabase.
+
+## 2. Objetivos
+
+### Objetivo general
+
+Estimar el consumo energético y la carga térmica de los electrodomésticos en una casa mediante un modelo 3D interactivo y un modelo KNN, visualizando los resultados en un dashboard claro para promover el uso responsable de la energía.
+
+### Objetivos específicos
+
+1. Predecir el consumo energético de cada electrodoméstico según su estado y tiempo de uso.
+2. Estimar y mostrar la carga térmica asociada a cada electrodoméstico según su funcionamiento.
+3. Calcular y mostrar el consumo energético total acumulado de los dispositivos seleccionados en el dashboard.
+
+## 3. Usuarios y necesidades
+
+- **Usuarios:** Personas naturales que consultan y simulan el consumo de su hogar, y usuarios administradores con permisos para gestionar el catálogo de electrodomésticos.
+- **Problema:** Cuesta visualizar cuánta energía consumen y cuánto calor generan los electrodomésticos cuando están prendidos, apagados pero conectados o desconectados.
+- **Beneficio esperado:** Concientizar sobre el uso adecuado de los electrodomésticos y mostrar el impacto de apagarlos o desconectarlos cuando no se usan (dejando claro que son estimaciones y no mediciones reales).
+
+## 4. Alcance
+
+### Incluye
+
+- Modelo 3D de la casa con electrodomésticos por defecto (unos en `Prendido`, otros en `Apagado/Conectado` y otros en `Apagado/Desconectado`) y posibilidad de agregar o quitar dispositivos según las reglas del proyecto.
+- Animación de entrega con camión y persona simulada al agregar dispositivos, asignando la zona automáticamente y agrupando entregas en el mismo camión si llega otro pedido antes de que el camión termine su recorrido.
+- Dashboard con Highcharts (KPI de consumo total en kWh, gráfica de líneas progresiva hasta 60 minutos y gráfica de barras comparativa) y proyección a días, semanas o meses.
+- CRUD administrativo protegido por rol, autenticación con JWT y contraseñas con `bcrypt`, respaldado en PostgreSQL y documentado con Swagger.
+
+### No incluye
+
+- Medición eléctrica en tiempo real con medidores físicos o enchufes inteligentes.
+- Cobro, facturación o cálculo de tarifas comerciales del recibo de luz.
+- Modelado arquitectónico libre hecho por el usuario ni simulación climática exterior compleja.
+- Implementar ambas librerías 3D a la vez sin aprobación previa del equipo (se define entre Google Model Viewer o React Three Fiber).
+
+## 5. Requisitos funcionales
+
+### RF-01 — Visualización inicial y control de estados
+
+- **Descripción:** Al abrir el aplicativo se muestra la casa en 3D con los electrodomésticos por defecto (unos en `Prendido`, otros en `Apagado/Conectado` y otros en `Apagado/Desconectado`), junto con su consumo energético y su carga térmica.
+- **Entrada:** El usuario ve el modelo 3D y cambia el estado de un dispositivo entre `Prendido`, `Apagado/Conectado` y `Apagado/Desconectado`, o cambia el periodo de consulta.
+- **Salida:** El sistema actualiza el estado del dispositivo, recalcula su consumo y carga térmica con el modelo KNN y refresca el modelo 3D y el dashboard.
+
+### RF-02 — Agregar nuevos dispositivos con camión y zona automática
+
+- **Descripción:** Cuando el usuario selecciona uno o varios dispositivos nuevos y da clic en implementar, aparece un camión que deja el o los paquetes en la entrada de la casa. La persona simulada recoge el paquete, lo abre y coloca el dispositivo en la zona que le corresponde automáticamente dentro de la casa. Al colocarlo, inicia en `Prendido` o `Apagado/Conectado` y empieza a estimar su consumo y carga térmica. Si el usuario agrega más dispositivos mientras el camión aún no ha llegado, esos nuevos dispositivos también llegan en el mismo camión.
+- **Entrada:** Selección de uno o más dispositivos nuevos y acción de implementar.
+- **Salida:** Entrega en el mismo camión (incluyendo los que se sumen antes de que llegue el camión), ubicación automática en su zona dentro de la casa, inicio en `Prendido` o `Apagado/Conectado` y actualización de las estimaciones.
+
+### RF-03 — Eliminar dispositivos agregados
+
+- **Descripción:** Permite quitar del modelo 3D únicamente los dispositivos que agregó el usuario, descontando su consumo energético y su carga térmica del cálculo total. Los dispositivos que vienen por defecto no tienen botón de eliminar.
+- **Entrada:** El usuario pulsa eliminar en un dispositivo agregado.
+- **Salida:** Se quita el dispositivo de la casa y se actualizan los valores de consumo y carga térmica.
+
+### RF-04 — Administración de catálogo (CRUD con roles)
+
+- **Descripción:** Los usuarios con rol de administrador pueden crear, consultar, editar y eliminar registros del catálogo de electrodomésticos, disparando la actualización/reentrenamiento del modelo KNN. Los usuarios normales no pueden hacer cambios administrativos.
+- **Entrada:** Petición autenticada con JWT de un usuario con rol administrador y datos validados del electrodoméstico.
+- **Salida:** Registro guardado/actualizado/eliminado en PostgreSQL y modelo KNN actualizado con los datos vigentes.
+
+## 6. Requisitos no funcionales
+
+- **RNF-01 (Rendimiento):** Las consultas de predicción y actualización de datos deben responder en un tiempo razonable (idealmente bajo 2 segundos en pruebas locales) sin trabar la escena 3D ni las gráficas de Highcharts.
+- **RNF-02 (Seguridad):** Contraseñas hasheadas con `bcrypt`, autenticación mediante JWT, validación de roles en el backend para operaciones administrativas, validación de entradas en la API y secretos/credenciales fuera del código en variables de entorno.
+- **RNF-03 (Usabilidad):** Interfaz con React y MUI siguiendo la paleta de azules y amarillos sobre fondo oscuro/gris definida en `CONSTITUTION.md`, distinguiendo claramente los estados y sin mostrar botón de eliminar en los dispositivos base.
+- **RNF-04 (Mantenibilidad):** Código organizado por módulos y capas separadas (frontend, API/backend y procesamiento/entrenamiento KNN en Python), documentado y con endpoints expuestos en Swagger.
+- **RNF-05 (Compatibilidad):** Funcionamiento en navegadores web modernos de escritorio (Chrome, Edge y Firefox) y despliegue operativo en Vercel (frontend), Render (servicios/API) y Supabase (PostgreSQL).
+
+## 7. Tecnologías
+
+| Tecnología | Función | Obligatoria |
+|---|---|---|
+| React + MUI | Interfaz web y componentes visuales | Sí |
+| Highcharts | KPI de consumo total, gráfica de líneas (hasta 60 min) y gráfica de barras | Sí |
+| Google Model Viewer o React Three Fiber | Modelo 3D de la casa y electrodomésticos (pendiente elegir una) | Sí (una de las dos) |
+| JavaScript (Node.js / Express) | Backend principal y gestión de API / autenticación | Sí |
+| Python | Procesamiento de datos y modelo de Machine Learning (KNN) | Sí |
+| pandas y numpy | Limpieza, normalización y manejo numérico del dataset | Sí |
+| Scikit-learn | Implementación del algoritmo KNN | Sí |
+| PostgreSQL (Supabase) | Base de datos relacional (vía SQLAlchemy / `psycopg2-binary` en Python y conexión desde backend) | Sí |
+| Swagger / OpenAPI | Documentación y prueba de endpoints de la API | Sí |
+| bcrypt y JWT | Hash de contraseñas y autenticación/roles | Sí |
+| Vercel y Render | Despliegue del aplicativo web y servicios backend/ML | Sí |
+
+## 8. Arquitectura propuesta
+
+- **Estilo arquitectónico:** Modular por funcionalidades (*feature-based*) con separación entre frontend, API backend y módulo de ML en Python.
+- **Motivo:** Facilita que el equipo entienda dónde vive cada parte (3D, dashboard, API/auth, dataset y KNN) y respeta la regla de no mezclar ML, base de datos y vista en una sola capa.
+- **Componentes principales:** Frontend 3D + Dashboard (React, MUI, Highcharts, 3D), API y autenticación (Node/Express + Swagger), Servicio de datos y predicción (Python, `pandas`, `numpy`, `Scikit-learn`) y Base de datos (PostgreSQL en Supabase).
+
+> La arquitectura técnica detallada se desarrolla en `PLAN.md`.
+
+## 9. Estructura inicial de carpetas
+
+```text
+Energy-Prediccion/
+├── CONSTITUTION.md
+├── PROJECT_SPEC.md
+├── PLAN.md
+├── TASKS.md
+├── README.md
+├── Backend/
+│    └── src/
+│        ├── api/
+│        ├── auth/
+│        └── dispositivos/
+├── ml_service/
+│    └── src/
+│        ├── datos/
+│        └── modelo_knn/
+└── Frontend/
+    └── src/
+        ├── escena_3d/
+        ├── dashboard/
+        └── dispositivos/
+```
+
+[Adaptar según las tecnologías y el proyecto.]
+
+## 10. Módulos
+
+### Módulo 1 — Escena 3D, Entrega y Dashboard (Frontend)
+
+- **Responsabilidad:** Mostrar el modelo 3D de la casa, animar la llegada del camión y la persona simulada con asignación automática de zona y agrupación en el mismo camión, controlar estados y renderizar el dashboard en Highcharts con la paleta de CONSTITUTION.md.
+- **Funciones:** Cambiar estado de dispositivos, agregar/quitar dispositivos, manejar cola del camión antes de su llegada, ubicar en zona automáticamente y mostrar KPI, gráfica de líneas (hasta 60 min) y gráfica de barras.
+- **Requisitos relacionados:** RF-01, RF-02, RF-03
+
+### Módulo 2 — API, Seguridad y Persistencia (Backend + PostgreSQL)
+
+- **Responsabilidad:** Exponer endpoints documentados en Swagger, autenticar usuarios con JWT, proteger el CRUD de electrodomésticos con roles y bcrypt, y persistir datos en PostgreSQL.
+- **Funciones:** Login/autorización, CRUD administrativo de electrodomésticos, consulta de catálogo y coordinación con el servicio de predicción KNN.
+- **Requisitos relacionados:** RF-04
+
+## 11. Entidades y datos principales
+
+| Entidad o dato | Atributo | Tipo | Propósito |
+|---|---|---|---|
+| Dispositivo | id | Texto / Número | Identificador único del dispositivo en la casa |
+| Dispositivo | nombre | Texto | Nombre comercial o tipo de electrodoméstico |
+| Dispositivo | es_por_defecto | Booleano | Indica si el dispositivo viene cargado por defecto (no eliminable) o fue agregado |
+| Dispositivo | estado | Texto | Estado actual: `Prendido`, `Apagado/Conectado` o `Apagado/Desconectado` |
+| Dispositivo | potencia_activa_kw | Decimal | Potencia eléctrica nominal en kW tomada de la ficha técnica oficial |
+| Dispositivo | consumo_standby_kw | Decimal | Consumo eléctrico en kW en modo espera (`Apagado/Conectado`) según ficha técnica o manual |
+| Dispositivo | horas_uso_diario | Decimal | Tiempo de uso diario estimado en horas según guías o estudios energéticos |
+| Dispositivo | fuente_documental | Texto | Referencia o enlace de la ficha técnica o estudio de donde se obtuvo el dato |
+| Prediccion | horizonte_dias | Entero | Periodo de proyección del consumo: días, semanas o meses |
+| Prediccion | energia_consumida_kwh | Decimal | Energía estimada consumida en kWh para el periodo seleccionado |
+| Prediccion | carga_termica | Decimal | Calor emitido estimado por el dispositivo según su estado y consumo |
+
+
+
+## 12. Gestión de estado
+
+- **Estados que cambian:** Dispositivos activos en la casa, estado de cada uno (Prendido, Apagado/Conectado, Apagado/Desconectado), zona asignada, cola/estado del camión y persona simulada, periodo seleccionado (hasta 60 min o días/semanas/meses), sesión/rol de usuario y resultados de predicción.
+- **Cómo se administrarán:** Estado en el frontend con React sincronizado con la escena 3D y el dashboard de Highcharts, consultando la API y el servicio KNN en Python cuando cambien dispositivos, estados o periodos.
+- **Si no aplica:** N/A 
+
+## 13. Interfaz de usuario
+
+- **Tipo:** web
+- **Pantalla :** Modelo 3D de la casa con controles de dispositivos y, más abajo o integrado, el dashboard en Highcharts (KPI de consumo total en kWh, gráfica de líneas progresiva hasta 60 minutos y gráfica de barras) usando la paleta azul/amarillo sobre fondo negro y gris de CONSTITUTION.md.
+- **Accesibilidad básica:** Etiquetas claras en botones y selectores de estado, buen contraste visual, diferencia clara entre dispositivos base y agregados, y aclaración visible de que los valores son estimaciones del modelo KNN.
+
+## 14. Navegación y flujo
+
+1. Ver la casa en 3D con los dispositivos por defecto en sus estados iniciales (Prendido, Apagado/Conectado, Apagado/Desconectado).
+2. Cambiar estados, agregar dispositivos (camión llega, deja paquete, persona simulada lo pone en su zona automática; si llegan más antes de que el camión llegue, van en el mismo camión) o eliminar dispositivos agregados.
+3. Seleccionar el periodo de predicción para calcular consumo (kWh) y carga térmica con KNN.
+4. Revisar el KPI total en kWh, la gráfica de líneas (hasta 60 min) y la gráfica de barras en Highcharts.
+
+## 15. Persistencia de datos
+
+- **Datos que deben guardarse:** Catálogo de electrodomésticos, dataset y respaldo documental, usuarios/roles y simulación activa del usuario.
+- **Ubicación:** PostgreSQL (alojado en Supabase) y estado de sesión en la aplicación.
+- **Duración:** Permanente en PostgreSQL para catálogo, dataset y usuarios; activa durante la sesión de simulación del usuario.
+- **Protección:** Contraseñas con bcrypt, tokens JWT, validación de roles en backend para CRUD y credenciales en variables de entorno.
+
+## 16. Reglas de negocio
+
+- **RN-01:** (Estados del dispositivo):
+    - Prendido: usa la potencia_activa_kw, genera consumo energético activo y emite carga térmica.
+    - Apagado/Conectado: usa el consumo_standby_kw propio de cada dispositivo (consumo fantasma) y genera carga térmica mínima o nula según ese valor.
+    - Apagado/Desconectado: consumo de 0 kW, 0 kWh y 0 carga térmica.
+
+- **RN-02:** (Dispositivos por defecto vs. agregados): Los dispositivos por defecto no muestran botón de eliminar; solo se pueden cambiar de estado. Solo se pueden eliminar dispositivos agregados por el usuario.
+
+- **RN-03:** (Entrega en camión y zona automática): Al agregar dispositivos, la zona de la casa se asigna automáticamente. Si el usuario agrega varios dispositivos, o agrega más mientras el camión aún no ha llegado, todos viajan y llegan en el mismo camión.
+
+- **RN-04:** (Datos, unidades y KNN): Usar únicamente datos con respaldo documental (fichas técnicas/guías), separar kW y kWh (solo convertir cuando haya tiempo), normalizar valores antes de entrenar/consultar KNN y no presentar estimaciones como mediciones reales.
+
+- **RN-05:** (Permisos administrativos): Solo el rol administrador puede crear, editar o eliminar registros del catálogo de electrodomésticos y activar el reentrenamiento de KNN.
+
+## 17. Restricciones negativas
+
+El sistema **NO** debe:
+
+- Usar consumos inventados o sin respaldo documental ni presentar estimaciones como mediciones reales.
+- Mezclar kW con kWh ni hacer conversiones sin los datos de tiempo necesarios.
+- Permitir eliminar dispositivos por defecto ni dar acceso al CRUD administrativo a usuarios sin rol de administrador.
+- Guardar contraseñas en texto plano ni cambiar el algoritmo predictivo de KNN sin aprobación del equipo.
+
+## 18. Manejo de errores
+
+| Situación | Comportamiento esperado |
+|---|---|
+| Si aparece un error | mensaje estilizado |
+| El usuario eliminada todos los dispositivos  | el usuario puede eliminar los dispositivos menos los por defecto |
+
+## 19. Criterios de aceptación
+
+- **CA-01:** Al agregar uno o varios dispositivos, llega un camión, deja el/los paquetes en la entrada, la persona simulada los lleva a la zona asignada automáticamente e inician en Prendido o Apagado/Conectado mostrando consumo y carga térmica. Si se agregan más antes de que el camión llegue, salen en el mismo camión.
+
+- **CA-02:** Al cambiar entre Prendido, Apagado/Conectado y Apagado/Desconectado, se actualiza el consumo (kWh) y carga térmica usando potencia_activa_kw, consumo_standby_kw o 0 según corresponda.
+
+- **CA-03:** Los dispositivos por defecto no muestran botón de eliminar; los agregados sí se pueden eliminar y se descuentan del total.
+
+- **CA-04:** El dashboard con Highcharts muestra el KPI total en kWh, la gráfica de barras y la gráfica de líneas progresiva hasta 60 minutos con la paleta definida y el aviso de que son estimaciones.
+
+
+## 20. Casos de prueba
+
+| ID | Requisito | Escenario | Resultado esperado |
+|---|---|---|---|
+| CP-01 | RF-01 | el usuario pone todos los dispositivos | solo un camion lleva y deja todos los dispositivos a menos que el usuarios los pida de a poco |
+| CP-02 | RF-02 | el usuario elimina todos los dispositivos| el sitema elimina los dispositivos seleccionado menos los que estan por defecto|
+
+## 21. Instrucciones para la IA
+
+1. Leer `CONSTITUTION.md` y este documento.
+2. Respetar el alcance y las tecnologías autorizadas.
+3. No inventar funcionalidades ni dependencias.
+4. Preguntar ante contradicciones.
+5. Desarrollar tareas de `TASKS.md` una por una.
+6. Explicar cambios y relacionarlos con requisitos.
+7. Reportar pruebas ejecutadas y pendientes por separado.
+
+## 22. Orden recomendado de implementación
+
+1. Preparación y dataset: Reunir fichas técnicas oficiales, armar el dataset con respaldo documental y configurar repositorios, variables de entorno y PostgreSQL en Supabase.
+2. Backend y ML (KNN): Implementar API con Node/Express + Swagger, auth con bcrypt/JWT y servicio en Python (pandas, numpy, Scikit-learn) para entrenar y consultar KNN.
+3. Frontend 3D y Dashboard: Construir la vista con React, MUI, la librería 3D elegida, animación del camión/zona automática y gráficas con Highcharts.
+4. Pruebas y despliegue: Ejecutar y verificar CP-01 a CP-03 y CA-01 a CA-04, y desplegar en Vercel, Render y Supabase.
+5. Documentación: Completar README.md, fuentes documentales y resultados reales de pruebas.
+
+## 23. Resultado esperado
+
+Al entrar al aplicativo web, el usuario ve la casa en 3D con los dispositivos por defecto en distintos estados (Prendido, Apagado/Conectado y Apagado/Desconectado), puede agregar dispositivos (con camión que agrupa pedidos si aún no llega y ubicación automática por zona) o quitar solo los agregados, y ve las estimaciones de consumo (kWh) y carga térmica en el dashboard con Highcharts bajo la identidad visual de CONSTITUTION.md y las reglas de seguridad/datos definidas.
+
+## 24. Definición de terminado
+
+- [ ] Requisitos obligatorios implementados.
+- [ ] Restricciones respetadas.
+- [ ] Criterios de aceptación verificados.
+- [ ] Casos de prueba documentados.
+- [ ] Errores y limitaciones conocidos registrados.
+- [ ] Código y documentación disponibles.
+
+## 25. Registro de cambios
+
+| Versión | Fecha | Modificación | Responsable |
+|---|---|---|---|
+| 1.0 | 28/11/2026 | Especificación inicial | Juan José Giraldo, Juan Andrés Isaza |
