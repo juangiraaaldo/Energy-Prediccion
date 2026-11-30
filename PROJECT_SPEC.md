@@ -6,7 +6,7 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | Energy-Prediccion |
-| Versión | 1.1 |
+| Versión | 1.0 |
 | Responsable | Juan José Giraldo, Juan Andrés Isaza |
 | Fecha | 2026/11/28 |
 | Estado | Borrador |
@@ -53,9 +53,9 @@ Estimar el consumo energético y la carga térmica de los electrodomésticos en 
 
 ### RF-01 — Visualización inicial y control de estados
 
-- **Descripción:** Al abrir el aplicativo se muestra la casa en 3D con los electrodomésticos por defecto (unos en `Prendido`, otros en `Apagado/Conectado` y otros en `Apagado/Desconectado`), junto con su consumo energético y su carga térmica.
+- **Descripción:** Al abrir el aplicativo se muestra la casa en 3D con los electrodomésticos por defecto (unos en `Prendido`, otros en `Apagado/Conectado` y otros en `Apagado/Desconectado`), junto con su consumo energético y su carga térmica. Al cambiar un dispositivo de `Prendido` a `Apagado/Conectado`, deja de sumar `potencia_activa_kw` y pasa a usar únicamente `consumo_standby_kw`; si pasa a `Apagado/Desconectado`, deja de aportar potencia y carga térmica (`0`).
 - **Entrada:** El usuario ve el modelo 3D y cambia el estado de un dispositivo entre `Prendido`, `Apagado/Conectado` y `Apagado/Desconectado`, o cambia el periodo de consulta.
-- **Salida:** El sistema actualiza el estado del dispositivo, recalcula su consumo y carga térmica con el modelo KNN y refresca el modelo 3D y el dashboard.
+- **Salida:** El sistema actualiza el estado del dispositivo, reemplaza o anula el aporte de potencia según el estado, recalcula su consumo (`kWh`) y carga térmica (`kW`) con el modelo KNN y refresca el modelo 3D y el dashboard.
 
 ### RF-02 — Agregar nuevos dispositivos con camión y zona automática
 
@@ -201,14 +201,14 @@ Energy-Prediccion/
 - **Datos que deben guardarse:** Catálogo de electrodomésticos, dataset y respaldo documental, usuarios/roles y simulación activa del usuario.
 - **Ubicación:** PostgreSQL (alojado en Supabase) y estado de sesión en la aplicación.
 - **Duración:** Permanente en PostgreSQL para catálogo, dataset y usuarios; activa durante la sesión de simulación del usuario.
-- **Protección:** Contraseñas con bcrypt, tokens JWT, validación de roles en backend para CRUD y credenciales en variables de entorno.<
+- **Protección:** Contraseñas con bcrypt, tokens JWT, validación de roles en backend para CRUD y credenciales en variables de entorno.
 
 ## 16. Reglas de negocio
 
 - **RN-01:** (Estados del dispositivo):
-    - Prendido: usa potencia_activa_kw, genera consumo energético activo y emite carga térmica (carga_termica_kw).
-    - Apagado/Conectado: usa consumo_standby_kw propio de cada dispositivo (consumo fantasma) y genera carga térmica mínima o nula proporcional a ese valor.
-    - Apagado/Desconectado: consumo de 0 kW, 0 kWh y 0 kW de carga térmica.
+    - `Prendido`: usa `potencia_activa_kw`, genera consumo energético activo y emite carga térmica (`carga_termica_kw`).
+    - `Apagado/Conectado`: deja de sumar `potencia_activa_kw` y pasa a regir únicamente `consumo_standby_kw` propio de cada dispositivo (consumo fantasma), generando carga térmica mínima o nula proporcional a ese valor en espera.
+    - `Apagado/Desconectado`: no suma `potencia_activa_kw` ni `consumo_standby_kw`; arroja `0 kW`, `0 kWh` y `0 kW` de carga térmica.
 
 - **RN-02:** (Dispositivos por defecto vs. agregados): Los dispositivos por defecto no muestran botón de eliminar; solo se pueden cambiar de estado. Solo se pueden eliminar dispositivos agregados por el usuario.
 
@@ -237,15 +237,15 @@ El sistema **NO** debe:
 
 ## 19. Criterios de aceptación
 
-- CA-01: Al ingresar nuevos dispositivos, llega un camión, deja el o los paquetes en la entrada, la persona simulada los lleva a la zona asignada automáticamente e inician en Prendido o Apagado/Conectado mostrando consumo (kWh) y carga térmica (kW). Si se agregan más antes de que el camión llegue, salen en el mismo camión.
+- **CA-01:** Al ingresar nuevos dispositivos, llega un camión, deja el o los paquetes en la entrada, la persona simulada los lleva a la zona asignada automáticamente e inician en Prendido o Apagado/Conectado mostrando consumo (kWh) y carga térmica (kW). Si se agregan más antes de que el camión llegue, salen en el mismo camión.
 
-- CA-02: Al cambiar entre Prendido, Apagado/Conectado y Apagado/Desconectado, se actualiza el consumo (kWh) y carga térmica usando potencia_activa_kw, consumo_standby_kw o 0 según corresponda.
+- **CA-02:** Al cambiar entre `Prendido`, `Apagado/Conectado` y `Apagado/Desconectado`, se actualiza el consumo (`kWh`) y la carga térmica (`kW`): en `Apagado/Conectado` se deja de sumar `potencia_activa_kw` y aplica `consumo_standby_kw`, y en `Apagado/Desconectado` el aporte pasa a `0`.
 
-- CA-03: Los dispositivos por defecto no muestran botón de eliminar; los agregados sí se pueden eliminar y se descuentan del cálculo total.
+- **CA-03:** Los dispositivos por defecto no muestran botón de eliminar; los agregados sí se pueden eliminar y se descuentan del cálculo total.
 
-- CA-04: El dashboard con Highcharts muestra el KPI total en kWh, la gráfica de barras y la gráfica de líneas progresiva hasta 60 minutos con la paleta definida y el aviso de que son estimaciones.
+- **CA-04:** El dashboard con Highcharts muestra el KPI total en kWh, la gráfica de barras y la gráfica de líneas progresiva hasta 60 minutos con la paleta definida y el aviso de que son estimaciones.
 
-- CA-05: El CRUD administrativo solo responde a usuarios autenticados con rol admin y dispara el reentrenamiento de KNN en FastAPI al guardar cambios.
+- **CA-05:** El CRUD administrativo solo responde a usuarios autenticados con rol admin y dispara el reentrenamiento de KNN en FastAPI al guardar cambios.
 
 
 ## 20. Casos de prueba
@@ -292,4 +292,4 @@ Al entrar al aplicativo web, el usuario ve la casa en 3D (React Three Fiber) con
 | Versión | Fecha | Modificación | Responsable |
 |---|---|---|---|
 | 1.0 | 28/11/2026 | Especificación inicial | Juan José Giraldo, Juan Andrés Isaza |
-| 1.1 | 30/11/2026 | Cierre de decisiones técnicas (React Three Fiber, FastAPI interno, carga térmica, despliegue Vercel/Render/Supabase) y corrección de trazabilidad en tablas | Juan José Giraldo, Juan Andrés Isaza |
+| 1.0 | 30/11/2026 | Cierre de decisiones técnicas (React Three Fiber, FastAPI interno, carga térmica, despliegue Vercel/Render/Supabase) y corrección de trazabilidad en tablas | Juan José Giraldo, Juan Andrés Isaza |

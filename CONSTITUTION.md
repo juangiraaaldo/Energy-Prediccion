@@ -6,7 +6,7 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | Energy.Prediccion |
-| Versión | 1.1 |
+| Versión | 1.0 |
 | Responsable | Juan José Giraldo, Juan Andrés Isaza |
 | Fecha | 28/11/2026 |
 | Estado | Borrador |
@@ -103,8 +103,8 @@ El dashboard deberá presentar información estimada a partir del modelo KNN y d
 
 La gráfica de líneas tendrá las siguientes características:
 
-- Eje X: tiempo transcurrido en minutos.
-- Eje Y: consumo energético.
+- Eje X: tiempo transcurrido en minutos (progresivo hasta 60 minutos).
+- Eje Y: consumo energético acumulado estimado en **kWh** hasta el minuto correspondiente (sin mezclar potencia en `kW` con energía en `kWh`).
 - Periodo de visualización: hasta 60 minutos.
 - Representación: una línea por electrodoméstico seleccionado.
 - Actualización: progresiva, conforme transcurra el tiempo.
