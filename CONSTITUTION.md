@@ -6,18 +6,18 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | Energy.Prediccion |
-| Versión | 1.2 |
+| Versión | 1.3 |
 | Responsable | Juan José Giraldo, Juan Andrés Isaza |
-| Fecha | 28/11/2026 |
+| Fecha | 29/11/2026 |
 | Estado | Borrador |
 
 ## 1. Propósito
 
-Energy.Prediccion será una aplicación orientada a la predicción aproximada del consumo energético de un hogar mediante un modelo de Machine Learning basado obligatoriamente en el algoritmo K-Nearest Neighbors (KNN).
+Energy.Prediccion será una aplicación orientada a la predicción aproximada del consumo energético y la carga térmica de un hogar mediante un modelo de Machine Learning basado obligatoriamente en el algoritmo K-Nearest Neighbors (KNN).
 
-El aplicativo contará con una representación tridimensional de una casa, mediante la cual el usuario podrá seleccionar los electrodomésticos y tecnologías que utiliza en su hogar.
+El aplicativo contará con una representación tridimensional de una casa, mediante la cual el usuario podrá interactuar con los electrodomésticos por defecto, controlar su estado (`Prendido`, `Apagado/Conectado`, `Apagado/Desconectado`), agregar nuevos dispositivos y observar la emisión de carga térmica y el consumo energético estimado.
 
-A partir de los electrodomésticos seleccionados y de sus respectivos datos de consumo energético, el sistema procesará la información mediante el modelo KNN para estimar el consumo energético del hogar.
+A partir de los electrodomésticos activos y de sus respectivos datos técnicos respaldados, el sistema procesará la información mediante el modelo KNN para estimar el consumo energético (`kWh`) y la carga térmica (`kW`) del hogar.
 
 Los resultados se visualizarán mediante un dashboard que contendrá:
 
@@ -57,9 +57,9 @@ No se deberán introducir componentes, funcionalidades o decisiones de diseño q
 
 ### 1.2 Tratamiento de los datos energéticos
 
-La información de consumo de los electrodomésticos deberá obtenerse exclusivamente de sus fichas técnicas oficiales.
+La información de consumo y características técnicas de los electrodomésticos deberá obtenerse exclusivamente de sus fichas técnicas oficiales y guías energéticas documentadas.
 
-El dato energético utilizado de cada electrodoméstico será su consumo eléctrico.
+Los datos energéticos y térmicos utilizados de cada electrodoméstico serán su potencia activa (`kW`), su consumo en modo espera (`consumo_standby_kw`), sus horas de uso diario documentadas y su carga térmica asociada (`kW`).
 
 A partir de estos datos se construirán los conjuntos de datos necesarios para alimentar el modelo de Machine Learning y realizar las predicciones correspondientes.
 
@@ -85,17 +85,17 @@ Las contraseñas deberán protegerse mediante bcrypt y la autenticación utiliza
 
 Cuando un administrador registre un nuevo electrodoméstico o modifique información existente, el sistema deberá actualizar el conjunto de datos utilizado por el modelo KNN y realizar el reentrenamiento correspondiente.
 
-El mecanismo de actualización podrá implementarse mediante la API o mediante un evento de la base de datos, sujeto a la decisión técnica que apruebe el equipo.
+El mecanismo de actualización se realizará mediante petición HTTP interna desde el backend Express hacia el servicio Python (FastAPI) para mantener el modelo actualizado con la información disponible en PostgreSQL.
 
 El objetivo es mantener el modelo actualizado con la información disponible en la base de datos.
 
 ### 1.5 Modelo tridimensional y visualización
 
-El modelo 3D de la casa será el medio de interacción principal para que el usuario seleccione los electrodomésticos y tecnologías que utiliza en su hogar.
+El modelo 3D de la casa será el medio de interacción principal para que el usuario visualice los electrodomésticos por defecto, cambie sus estados (`Prendido`, `Apagado/Conectado`, `Apagado/Desconectado`), agregue nuevos dispositivos mediante la simulación de entrega y observe la carga térmica.
 
 La información seleccionada deberá utilizarse para alimentar el procesamiento del modelo predictivo y actualizar los resultados del dashboard.
 
-La tecnología para implementar el modelo tridimensional todavía no ha sido seleccionada. Las alternativas consideradas son Google Model Viewer y React Three Fiber.
+La tecnología aprobada por el equipo para implementar el modelo tridimensional es **React Three Fiber**.
 
 ### 1.6 Comportamiento de las gráficas
 
@@ -123,27 +123,28 @@ Las visualizaciones deberán diferenciar claramente los resultados estimados de 
 | React | Biblioteca de frontend | Construcción de la interfaz y estructuración de componentes. |
 | Material UI (MUI) | Biblioteca de componentes visuales | Diseño y estructuración de la interfaz. |
 | Highcharts | Biblioteca de visualización | Construcción de los KPI y las gráficas del dashboard. |
-| Google Model Viewer o React Three Fiber | Representación tridimensional | Visualización e interacción con el modelo 3D de la casa. |
+| React Three Fiber | Representación tridimensional | Visualización 3D interactiva de la casa, estados, carga térmica y animaciones de entrega. |
 | Node.js | Entorno de ejecución | Ejecución del backend desarrollado en JavaScript. |
-| Express | Framework de backend | Construcción de la API y gestión de las solicitudes HTTP. |
+| Express | Framework de backend | Construcción de la API principal y gestión de las solicitudes HTTP. |
 | Python | Lenguaje para Machine Learning | Implementación y procesamiento del modelo predictivo. |
+| FastAPI | API interna de ML | Exposición de endpoints internos (`/predict`, `/retrain`) consumidos únicamente por Express. |
 | Scikit-learn | Biblioteca de Machine Learning | Implementación del algoritmo K-Nearest Neighbors (KNN). |
 | Pandas | Procesamiento de datos | Interpretación, organización y manipulación de los datasets. |
-| NumPy | Procesamiento numérico | Operaciones y cálculos sobre los datos energéticos. |
-| PostgreSQL | Sistema de gestión de bases de datos | Almacenamiento persistente de usuarios y electrodomésticos. |
+| NumPy | Procesamiento numérico | Operaciones y cálculos sobre los datos energéticos y térmicos. |
+| PostgreSQL (Supabase) | Sistema de gestión de bases de datos | Almacenamiento persistente en la nube de usuarios y electrodomésticos. |
 | SQLAlchemy | ORM y acceso a datos | Interacción con PostgreSQL y recuperación de información para la construcción de datasets desde Python. |
 | psycopg2-binary | Driver de PostgreSQL | Conexión entre Python y PostgreSQL. |
 | Swagger / OpenAPI | Documentación de API | Documentación, visualización y pruebas de los endpoints disponibles. |
 | bcrypt | Seguridad | Hashing de contraseñas antes de almacenarlas. |
 | JWT | Autenticación | Gestión de tokens para identificar y autorizar usuarios. |
+| Vercel y Render | Servicios de despliegue | Despliegue del frontend en Vercel y de los servicios backend/ML en Render. |
 
 **Consideraciones:**
 
-- Google Model Viewer y React Three Fiber son alternativas pendientes de selección. No se deberán implementar ambas tecnologías sin aprobación del equipo.
+- React Three Fiber es la única librería 3D autorizada para el proyecto.
 - Swagger / OpenAPI se utilizará para documentar y consultar la API. No reemplaza el framework encargado de implementar el backend.
-- Node.js y Express estarán encargados del backend principal.
-- Python estará encargado del procesamiento de datos y del modelo de Machine Learning.
-- La comunicación entre el backend y el componente de Machine Learning deberá realizarse mediante un mecanismo de integración que se definirá durante el diseño de la arquitectura.
+- Node.js y Express estarán encargados del backend principal y de la comunicación con el frontend.
+- Python (con FastAPI) estará encargado del procesamiento de datos, carga térmica y modelo KNN mediante API HTTP interna consumida por Express.
 
 ## 3. Principios de desarrollo
 
@@ -151,7 +152,7 @@ Las visualizaciones deberán diferenciar claramente los resultados estimados de 
 - **Separación de responsabilidades:** la interfaz gráfica, la lógica de negocio, el acceso a datos y el procesamiento de Machine Learning deberán mantenerse separados.
 - **Manejo de errores:** las operaciones deberán contemplar errores de validación, comunicación con la API, acceso a la base de datos y procesamiento del modelo predictivo.
 - **Pruebas y documentación:** las funcionalidades deberán contar con pruebas verificables y documentación suficiente para facilitar su mantenimiento.
-- **Integridad de los datos:** los datos energéticos deberán proceder de fichas técnicas oficiales y conservar su unidad de medida.
+- **Integridad de los datos:** los datos energéticos y térmicos deberán proceder de fichas técnicas oficiales y conservar su unidad de medida.
 - **Consistencia del modelo:** el modelo KNN deberá utilizar los datos disponibles y actualizados en la base de datos.
 - **Control de acceso:** las operaciones administrativas deberán estar protegidas mediante autenticación y autorización por roles.
 - **Diseño coherente:** los componentes visuales deberán respetar la identidad gráfica definida en esta constitución.
@@ -162,11 +163,11 @@ Las visualizaciones deberán diferenciar claramente los resultados estimados de 
 
 ## 4. Convenciones de programación
 
-- **Archivos:** mantener nombres descriptivos y consistentes con la tecnología y el módulo al que pertenecen. Convención específica pendiente de aprobación.
-- **Variables y funciones:** utilizar nombres descriptivos que representen claramente su propósito. Convención específica pendiente de aprobación.
+- **Archivos:** mantener nombres descriptivos y consistentes con la tecnología y el módulo al que pertenecen.
+- **Variables y funciones:** utilizar nombres descriptivos que representen claramente su propósito.
 - **Clases y módulos:** organizar las clases y módulos de acuerdo con sus responsabilidades, evitando concentrar funcionalidades diferentes en un mismo archivo.
 - **Comentarios:** documentar funciones, procesos y decisiones técnicas cuando su propósito o funcionamiento no resulte evidente. Evitar comentarios redundantes.
-- **Estructura:** separar frontend, backend, acceso a datos, autenticación y procesamiento de Machine Learning de acuerdo con la arquitectura que se defina.
+- **Estructura:** separar frontend, backend, acceso a datos, autenticación y procesamiento de Machine Learning de acuerdo con la arquitectura definida en `PLAN.md`.
 - **Consistencia:** mantener un mismo criterio de nomenclatura y organización en todo el proyecto.
 - **Modularidad:** evitar archivos que concentren múltiples responsabilidades o funcionalidades no relacionadas.
 
@@ -188,14 +189,14 @@ El proyecto NO debe:
 
 ## 6. Seguridad y privacidad
 
-- **Datos tratados:** información de consumo energético de electrodomésticos, registros de usuarios y roles de acceso.
+- **Datos tratados:** información de consumo energético y carga térmica de electrodomésticos, registros de usuarios y roles de acceso.
 - **Datos que no se deben guardar:** contraseñas en texto plano, tokens de autenticación en registros de aplicación y credenciales sensibles expuestas.
 - **Validaciones obligatorias:** validar los datos recibidos por la API, verificar la autenticación del usuario, comprobar los permisos correspondientes a su rol y validar la información antes de almacenarla en PostgreSQL.
 - **Control de acceso:** las operaciones administrativas del CRUD deberán estar restringidas al rol de administrador. La autorización deberá verificarse en el backend y no depender exclusivamente de la interfaz.
 - **Protección de contraseñas:** utilizar bcrypt para generar hashes seguros antes de almacenar las contraseñas.
 - **Autenticación:** utilizar JWT para la gestión de sesiones y la identificación de usuarios autenticados.
-- **Servicios externos permitidos:** no se ha definido una política de servicios externos. Cualquier servicio adicional deberá ser consultado y aprobado por el equipo.
-- **Manejo de secretos y credenciales:** las credenciales de PostgreSQL, claves JWT y demás secretos deberán mantenerse fuera del código fuente y no deberán incluirse en el repositorio.
+- **Servicios externos aprobados:** Supabase (PostgreSQL), Render (Backend Express y servicio Python FastAPI) y Vercel (Frontend React). Cualquier servicio adicional deberá ser consultado y aprobado por el equipo.
+- **Manejo de secretos y credenciales:** las credenciales de PostgreSQL, claves JWT, URLs internas y demás secretos deberán mantenerse fuera del código fuente mediante variables de entorno y no deberán incluirse en el repositorio.
 - **Exposición de información:** no se deberán devolver contraseñas, hashes, secretos o información sensible en las respuestas de la API.
 - **Validación de permisos:** los endpoints administrativos deberán verificar los roles y permisos antes de ejecutar cualquier operación protegida.
 
@@ -226,7 +227,7 @@ El proyecto NO debe:
 - **Flujo de trabajo:** GitHub Flow adaptado al equipo, utilizando `develop` como rama de integración y ramas `feature/...` para desarrollar funcionalidades.
 - **Rama principal de integración:** `develop`.
 - **Ramas de funcionalidades:** `feature/nombre-de-la-funcionalidad`.
-- **Commits:** convención de mensajes pendiente de definir.
+- **Commits:** formato claro indicando tipo y módulo (ej. `feat(frontend): ...`, `fix(backend): ...`, `docs: ...`).
 - **Revisiones:** los responsables del proyecto deberán aprobar los cambios que afecten las decisiones establecidas en esta constitución.
 
 ### 8.1 Convención de ramas
@@ -255,8 +256,9 @@ Cualquier modificación de las reglas, tecnologías, arquitectura o restriccione
 
 | Fecha | Regla modificada | Justificación | Aprobó |
 |---|---|---|---|
-| 28/11/2026 | Creación de la constitución | Definición inicial de las reglas y restricciones del proyecto | Pendiente |
-| 28/11/2026 | Propósito, tecnologías y control de versiones | Definición del comportamiento del modelo predictivo, dashboard, backend y flujo de trabajo en GitHub | Pendiente |
+| 28/11/2026 | Creación de la constitución | Definición inicial de las reglas y restricciones del proyecto | Equipo |
+| 28/11/2026 | Propósito, tecnologías y control de versiones | Definición del comportamiento del modelo predictivo, dashboard, backend y flujo de trabajo en GitHub | Equipo |
+| 30/11/2026 | Aprobación de carga térmica, React Three Fiber, FastAPI interno y despliegue en Vercel/Render/Supabase | Alineación total con `PROJECT_SPEC.md` y cierre de decisiones pendientes | Equipo |
 
 ## 10. Checklist de aprobación
 
