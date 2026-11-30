@@ -159,15 +159,21 @@ Energy-Prediccion/
 |---|---|---|---|
 | Dispositivo | id | Texto / Número | Identificador único del dispositivo en la casa |
 | Dispositivo | nombre | Texto | Nombre comercial o tipo de electrodoméstico |
+| Dispositivo | zona_casa | Texto | Zona de la casa asignada automáticamente (ej. sala, cocina, habitación) |
 | Dispositivo | es_por_defecto | Booleano | Indica si el dispositivo viene cargado por defecto (no eliminable) o fue agregado |
 | Dispositivo | estado | Texto | Estado actual: `Prendido`, `Apagado/Conectado` o `Apagado/Desconectado` |
 | Dispositivo | potencia_activa_kw | Decimal | Potencia eléctrica nominal en kW tomada de la ficha técnica oficial |
 | Dispositivo | consumo_standby_kw | Decimal | Consumo eléctrico en kW en modo espera (`Apagado/Conectado`) según ficha técnica o manual |
 | Dispositivo | horas_uso_diario | Decimal | Tiempo de uso diario estimado en horas según guías o estudios energéticos |
+| Dispositivo | carga_termica_kw | Decimal | Carga térmica estimada en kW térmicos por el dispositivo según su estado y consumo |
 | Dispositivo | fuente_documental | Texto | Referencia o enlace de la ficha técnica o estudio de donde se obtuvo el dato |
-| Prediccion | horizonte_dias | Entero | Periodo de proyección del consumo: días, semanas o meses |
+| Prediccion | horizonte_dias | Entero | Periodo de proyección del consumo: minutos (hasta 60), días, semanas o meses |
 | Prediccion | energia_consumida_kwh | Decimal | Energía estimada consumida en kWh para el periodo seleccionado |
-| Prediccion | carga_termica | Decimal | Calor emitido estimado por el dispositivo según su estado y consumo |
+| Prediccion | carga_termica_total_kw | Decimal | Carga térmica estimada en kW para el dispositivo o total de la casa |
+| Usuario | id | Entero / UUID | Identificador único del usuario |
+| Usuario | correo | Texto | Correo electrónico de acceso al sistema |
+| Usuario | password_hash | Texto | Contraseña encriptada con `bcrypt` |
+| Usuario | rol | Texto | Rol de acceso (`admin` o `usuario`) |
 
 
 
@@ -225,8 +231,9 @@ El sistema **NO** debe:
 
 | Situación | Comportamiento esperado |
 |---|---|
-| Si aparece un error | mensaje estilizado |
-| El usuario eliminada todos los dispositivos  | el usuario puede eliminar los dispositivos menos los por defecto |
+| Error de red, validación o del servicio KNN | Mostrar mensaje claro y estilizado acorde a la paleta de la interfaz sin bloquear la aplicación |
+| Usuario intenta quitar todos los dispositivos | Los dispositivos por defecto no muestran botón de eliminar; el sistema solo elimina los dispositivos agregados y descuenta su consumo |
+| Usuario sin rol admin intenta modificar catálogo | El backend Express rechaza la petición con error de autorización (HTTP 401/403) y no altera PostgreSQL ni el modelo KNN |
 
 ## 19. Criterios de aceptación
 
@@ -245,8 +252,9 @@ El sistema **NO** debe:
 
 | ID | Requisito | Escenario | Resultado esperado |
 |---|---|---|---|
-| CP-01 | RF-01 | el usuario pone todos los dispositivos | solo un camion lleva y deja todos los dispositivos a menos que el usuarios los pida de a poco |
-| CP-02 | RF-02 | el usuario elimina todos los dispositivos| el sitema elimina los dispositivos seleccionado menos los que estan por defecto|
+| CP-01 | RF-02 | El usuario agrega varios dispositivos y luego agrega otro antes de que el camión llegue | Todos llegan en el mismo camión, la persona simulada los ubica en su zona automática e inician en `Prendido` o `Apagado/Conectado` calculando consumo y carga térmica |
+| CP-02 | RF-03 | El usuario intenta eliminar todos los dispositivos de la casa | Los dispositivos por defecto no muestran botón de eliminar; el sistema solo elimina los dispositivos agregados y descuenta su consumo |
+| CP-03 | RF-04 | Un usuario sin rol administrador intenta crear, editar o eliminar un dispositivo del catálogo | El backend bloquea la solicitud por permisos/JWT y no modifica PostgreSQL ni reentrena el modelo KNN |
 
 ## 21. Instrucciones para la IA
 
