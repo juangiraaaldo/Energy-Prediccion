@@ -6,9 +6,9 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | Energy.Prediccion |
-| Versión | 1.3 |
+| Versión | 1.1 |
 | Responsable | Juan José Giraldo, Juan Andrés Isaza |
-| Fecha | 29/11/2026 |
+| Fecha | 28/11/2026 |
 | Estado | Borrador |
 
 ## 1. Propósito
