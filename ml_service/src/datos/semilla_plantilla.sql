@@ -1,0 +1,22 @@
+-- Plantilla de semilla del catálogo (T02).
+--
+-- CONSTITUTION.md prohíbe inventar datos energéticos: cada valor debe salir de la
+-- ficha técnica oficial o de una guía energética documentada, y su enlace o
+-- referencia va en fuente_documental. Por eso esta plantilla no trae números.
+--
+-- Copia el bloque, reemplaza cada <...> con el dato de la ficha y ejecútalo en Supabase.
+-- También puedes registrar los dispositivos desde la vista de administración.
+--
+-- zona_casa: sala | cocina | habitacion | estudio | lavanderia
+-- estado:    Prendido | Apagado/Conectado | Apagado/Desconectado
+-- es_por_defecto = true  -> aparece en la casa al abrir la app y no se puede eliminar.
+-- es_por_defecto = false -> queda en el catálogo para que el usuario lo agregue.
+
+-- INSERT INTO electrodomesticos
+--   (nombre, zona_casa, es_por_defecto, estado,
+--    potencia_activa_kw, consumo_standby_kw, horas_uso_diario, carga_termica_kw,
+--    fuente_documental)
+-- VALUES
+--   ('<nombre>', '<zona>', true, 'Prendido',
+--    <kW ficha>, <kW standby ficha>, <horas guía>, <kW térmicos>,
+--    '<enlace o referencia de la ficha técnica>');
