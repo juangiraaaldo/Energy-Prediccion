@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ml",
+      "runtimeExecutable": "ml_service/venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "uvicorn", "src.api.main:app", "--app-dir", "ml_service", "--port", "8000"],
+      "port": 8000
+    },
+    {
+      "name": "backend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "Backend", "run", "dev"],
+      "port": 3000
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "Frontend", "run", "dev"],
+      "port": 5173
+    }
+  ]
+}

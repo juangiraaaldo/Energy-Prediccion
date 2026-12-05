@@ -1,0 +1,83 @@
+html, body, #root { min-height: 100%; background: #000000; }
+
+/* Nombre de zona sobre la casa: letrero amarillo como en la señalética del plano */
+.etiqueta-zona {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+  pointer-events: none;
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+  text-shadow: 0 0 10px rgba(255, 183, 3, 0.55), 0 1px 2px #000000;
+}
+.etiqueta-zona__nombre {
+  font-family: "Bahnschrift Condensed", "Bahnschrift", "Arial Narrow", sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  color: #FFF01F;
+  letter-spacing: 0.02em;
+}
+.etiqueta-zona__dato { font-size: 11px; color: #FFD500; margin-top: 2px; }
+
+/* Control flotante del aparato seleccionado en la escena */
+.control-aparato {
+  width: 232px;
+  padding: 10px 12px 12px;
+  transform: translateY(-62%);
+  font: 13px/1.4 "Bahnschrift", "Segoe UI", system-ui, sans-serif;
+  color: #ECECEA;
+  background: rgba(23, 24, 27, 0.96);
+  border: 1px solid #34373D;
+  border-top: 2px solid #FFD500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+.control-aparato__titulo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.control-aparato__titulo strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.control-aparato__cerrar {
+  border: 0; background: none; color: #9A9DA3; font-size: 18px; line-height: 1; cursor: pointer; padding: 0 2px;
+}
+.control-aparato__cerrar:hover { color: #FFF01F; }
+.control-aparato__dato { margin: 4px 0 8px; color: #9A9DA3; font-size: 12px; }
+.control-aparato__estados { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid #34373D; }
+.control-aparato__estado {
+  padding: 6px 2px;
+  border: 0;
+  border-right: 1px solid #34373D;
+  background: transparent;
+  color: #9A9DA3;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.control-aparato__estado:last-child { border-right: 0; }
+.control-aparato__estado:hover { color: #ECECEA; background: #222428; }
+.control-aparato__estado--prendido[aria-pressed="true"] { background: #FFD500; color: #000000; }
+.control-aparato__estado--conectado[aria-pressed="true"] { background: #5B7DCF; color: #000000; }
+.control-aparato__estado--desconectado[aria-pressed="true"] { background: #3A3D43; color: #ECECEA; }
+.control-aparato__nota { margin: 8px 0 0; font-size: 12px; color: #9A9DA3; }
+.control-aparato__quitar {
+  margin-top: 8px;
+  width: 100%;
+  padding: 6px;
+  border: 1px solid #FFB703;
+  background: transparent;
+  color: #FFB703;
+  font: inherit;
+  cursor: pointer;
+}
+.control-aparato__quitar:hover { background: #FFB703; color: #000000; }
+.control-aparato button:focus-visible { outline: 2px solid #FFF01F; outline-offset: 2px; }
+
+/* Botón con apariencia de enlace dentro de texto */
+.enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: #96B3FF;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.enlace:hover { color: #FFF01F; }
