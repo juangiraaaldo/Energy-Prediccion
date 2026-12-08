@@ -27,6 +27,11 @@ def obtener_motor() -> Engine:
         url = os.getenv("DATABASE_URL")
         if not url:
             raise RuntimeError("Falta la variable de entorno DATABASE_URL.")
+        # El driver instalado es psycopg2 (requirements.txt); SQLAlchemy reciente usa
+        # psycopg v3 por defecto con "postgresql://", así que se fija explícitamente.
+        for prefijo in ("postgresql://", "postgres://"):
+            if url.startswith(prefijo):
+                url = "postgresql+psycopg2://" + url[len(prefijo):]
         # Supabase exige SSL; en una base local no aplica.
         local = "localhost" in url or "127.0.0.1" in url
         argumentos = {} if local or "sslmode=" in url else {"sslmode": "require"}
