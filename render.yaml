@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: energy-prediccion-ml
+    runtime: python
+    plan: free
+    branch: develop
+    rootDir: ml_service
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn src.api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /salud
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: ML_TOKEN_INTERNO
+        sync: false
+
+  - type: web
+    name: energy-prediccion-backend
+    runtime: node
+    plan: free
+    branch: develop
+    rootDir: Backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/salud
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false
+      - key: ML_URL
+        sync: false
+      - key: ML_TOKEN_INTERNO
+        sync: false
