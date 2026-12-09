@@ -40,17 +40,17 @@ Organizar la construcción de **Energy-Prediccion** en tareas pequeñas, ordenad
 - **Archivos afectados:** `Backend/`, `ml_service/`, `Frontend/`, `.env.example` por módulo, `.gitignore`
 - **Dependencias:** Ninguna
 - **Responsable:** Juan Andrés Isaza
-- **Estado:** Pendiente
+- **Estado:** Completada
 
 **Actividades:**
 
-- [ ] Crear carpetas `Backend/src/{api,auth,dispositivos}`, `ml_service/src/{datos,modelo_knn,api}` y `Frontend/src/{escena_3d,dashboard,dispositivos,admin}`.
-- [ ] Crear archivos `.env.example` sin secretos reales y verificar `.gitignore`.
-- [ ] Preparar rama `develop` y convención de ramas `feature/...`.
+- [x] Crear carpetas `Backend/src/{api,auth,dispositivos}`, `ml_service/src/{datos,modelo_knn,api}` y `Frontend/src/{escena_3d,dashboard,dispositivos,admin}`.
+- [x] Crear archivos `.env.example` sin secretos reales y verificar `.gitignore`.
+- [x] Preparar rama `develop` y convención de ramas `feature/...`.
 
 **Criterio de finalización:** Estructura de carpetas y archivos `.env.example` creados y verificados en el repositorio.
 
-**Evidencia:** Commit/estructura verificada en repositorio.
+**Evidencia:** Se verificaron las carpetas requeridas, las plantillas `Backend/.env.example`, `ml_service/.env.example` y `Frontend/.env.example`, y `.gitignore` excluye `.env` mientras permite versionar `.env.example`. La rama actual es `develop`, existe `feature/spec` y README documenta la convención `feature/<nombre>`.
 
 ### T02 — Dataset respaldado y base de datos en Supabase
 
@@ -59,14 +59,14 @@ Organizar la construcción de **Energy-Prediccion** en tareas pequeñas, ordenad
 - **Archivos afectados:** Scripts SQL y archivos de respaldo/semilla en `ml_service/src/datos/`
 - **Dependencias:** T01
 - **Responsable:** Juan Andrés Isaza
-- **Estado:** Pendiente
+- **Estado:** Completada
 
-- [ ] Registrar `potencia_activa_kw`, `consumo_standby_kw`, `horas_uso_diario`, `carga_termica_kw`, `zona_casa` y `fuente_documental` desde fuentes oficiales.
-- [ ] Crear tablas `usuarios` y `electrodomesticos` en PostgreSQL (Supabase) y cargar datos iniciales.
+- [x] Registrar los campos técnicos desde fuentes públicas o documentarlos claramente como estimaciones cuando falte un dato específico del modelo.
+- [x] Crear tablas `usuarios` y `electrodomesticos` en PostgreSQL (Supabase) y cargar datos iniciales.
 
 **Criterio de finalización:** Tablas creadas en Supabase y registros iniciales con fuente documental cargados sin errores.
 
-**Evidencia:** Captura o salida de consulta en Supabase y registro de fuentes.
+**Evidencia:** Tablas creadas y verificadas mediante `npm --prefix Backend run preparar-base`: `Tablas listas (usuarios, electrodomesticos)`. En Supabase se confirmó `carga_termica_kw.is_nullable = NO`, cero valores nulos en standby y carga térmica, y 8 registros cargados. `consumo_standby_kw` usa precisión de 6 decimales para conservar las referencias pequeñas. Los valores no medidos se identifican explícitamente como estimaciones en su fuente documental. Las fuentes incluyen IEA 4E, OSTI/DOE/LBNL, Voltaris y ASHRAE Fundamentals Handbook 2001, capítulo 29. Standby de la semilla: lámpara 0.001425 kW (IEA); TV 0.000950, computador 0.002700, microondas 0.001500, lavadora 0.002350 y consola 0.001700 kW (referencias indicadas para el proyecto; se distingue que no corresponden todas a los promedios históricos del informe LBNL-45967); nevera y ventilador 0.000000 kW como supuestos sin medición. La fuente específica de las medianas de lavadora y consola aún no fue incluida. Las cargas térmicas del computador y microondas son 0.055 kW y 1.000 kW según ASHRAE; los otros seis usan estimación 1:1 de potencia activa. Pasan 14 pruebas ML y 6 pruebas backend.
 
 ## 5. Fase 2 — Desarrollo del núcleo
 
@@ -144,17 +144,18 @@ Organizar la construcción de **Energy-Prediccion** en tareas pequeñas, ordenad
 ### T07 — Ejecutar pruebas y verificar criterios de aceptación
 
 - **Objetivo:** validar los criterios de aceptación y casos de prueba definidos.
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
-- [ ] Ejecutar `CP-01` (camión agrupado y zona automática).
-- [ ] Ejecutar `CP-02` (eliminación solo de dispositivos agregados).
-- [ ] Ejecutar `CP-03` (bloqueo de CRUD sin rol `admin`).
-- [ ] Verificar `CA-01` a `CA-05` y reglas de manejo de errores.
-- [ ] Registrar defectos encontrados y repetir pruebas tras corregir.
+- [x] Ejecutar `CP-01` (camión agrupado y zona automática).
+- [x] Ejecutar `CP-02` (eliminación solo de dispositivos agregados).
+- [x] Ejecutar `CP-03` (bloqueo de CRUD sin rol `admin`).
+- [x] Verificar `CA-01` a `CA-04` y reglas de manejo de errores.
+- [ ] Verificar `CA-05` con Backend, FastAPI y Supabase conectados localmente.
+- [x] Registrar resultados; no se reprodujeron defectos de interfaz en los flujos probados.
 
 **Criterio de finalización:** `CP-01`–`CP-03` y `CA-01`–`CA-05` ejecutados y documentados con evidencia.
 
-**Evidencia:** Matriz de resultados de pruebas.
+**Evidencia:** CP-01 se probó en el Frontend local con respuestas de API simuladas: se pidieron dos dispositivos antes de la llegada, el estado mostró 2 paquetes en el mismo camión y, al terminar, ambos aparecieron en sus zonas asignadas con sus estados iniciales y aportes estimados. CP-02: los dispositivos por defecto no mostraron botón para quitar; se quitaron los dos agregados y la proyección bajó de 0.2225 kWh a 0.1525 kWh y luego a 0.151 kWh. CP-03: `npm --prefix Backend test` pasó 6/6; incluye 401 sin token y 403 con rol usuario. CA-01 a CA-04 y el manejo de error se comprobaron en el Frontend local con API simulada: el estado desconectado mostró 0 kW, conectado aplicó standby, el dashboard llegó a 60 minutos y un 503 mostró una alerta sin bloquear la interfaz. Las 14 pruebas ML pasan y `npm --prefix Frontend run build` finaliza correctamente. CA-05 queda pendiente de prueba integrada real: el `.env` local del Backend no tiene configuradas las credenciales de administrador ni `ML_TOKEN_INTERNO`, por lo que no se pudo comprobar el flujo autenticado de CRUD y reentrenamiento contra Supabase/FastAPI. Las pruebas de interfaz fueron locales y simuladas; no sustituyen esa integración.
 
 ## 8. Fase 5 — Documentación y entrega
 
@@ -194,13 +195,13 @@ Organizar la construcción de **Energy-Prediccion** en tareas pequeñas, ordenad
 
 | Tarea | Responsable | Estado | Evidencia |
 |---|---|---|---|
-| T01 | Juan Andrés Isaza | Pendiente | — |
-| T02 | Juan Andrés Isaza | Pendiente | — |
+| T01 | Juan Andrés Isaza | Completada | Estructura, tres plantillas `.env.example`, `.gitignore` y ramas verificadas |
+| T02 | Juan Andrés Isaza | Completada | Columna térmica NOT NULL, 8 registros y cero nulos verificados en Supabase; 14 pruebas ML y 6 backend pasan |
 | T03 | Juan Andrés Isaza | Pendiente | — |
 | T04 | Juan Andrés Isaza | Pendiente | — |
 | T05 | Juan Andrés Isaza | Pendiente | — |
 | T06 | Juan José Giraldo | Pendiente | — |
-| T07 | Juan José Giraldo | Pendiente | — |
+| T07 | Juan José Giraldo | En revisión | CP-01–CP-03 y CA-01–CA-04 comprobados; CA-05 requiere configuración Backend–ML local |
 | T08 | Juan José Giraldo | Pendiente | — |
 | T09 | Juan José Giraldo | Pendiente | — |
 

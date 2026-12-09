@@ -4,6 +4,7 @@ import {
 import { useState } from 'react';
 import { ZONAS } from '../escena_3d/zonas.js';
 import { COLOR_ESTADO, FUENTE_CIFRAS, SUPERFICIE } from '../tema.js';
+import { formatearPotencia } from '../unidades.js';
 
 const ESTADOS = [
   { valor: 'Prendido', corto: 'Prendido' },
@@ -39,7 +40,7 @@ function FilaDispositivo({ d, tasa, etiqueta, seleccionado, alSeleccionar, alCam
       <Box sx={{ minWidth: 0 }}>
         <Typography variant="body1" noWrap>{etiqueta}</Typography>
         <Typography variant="body2" color="text.secondary">
-          {ZONAS[d.zona]?.nombre}, {(tasa?.potenciaKw ?? 0).toLocaleString('es-CO', { maximumFractionDigits: 4 })} kW ahora
+          {ZONAS[d.zona]?.nombre}, {formatearPotencia(tasa?.potenciaKw ?? 0)} ahora
           {d.esPorDefecto ? ' (viene incluido)' : ''}
         </Typography>
       </Box>

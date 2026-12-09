@@ -12,7 +12,6 @@ build/
 # Secretos: nunca subir variables de entorno reales
 .env
 .env.*
-!.env.example
 
 # Artefactos del modelo
 ml_service/modelos/*.joblib

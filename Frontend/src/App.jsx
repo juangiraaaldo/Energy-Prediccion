@@ -6,6 +6,7 @@ import PanelDispositivos from './dispositivos/PanelDispositivos.jsx';
 import { useSimulacion } from './dispositivos/useSimulacion.js';
 import { GRADIENTE_CSS } from './escena_3d/zonas.js';
 import { SUPERFICIE } from './tema.js';
+import { escalarPotencia, formatoNumero, formatearPotencia } from './unidades.js';
 
 const Casa3D = lazy(() => import('./escena_3d/Casa3D.jsx'));
 
@@ -19,16 +20,18 @@ function nombrarInstancias(casa) {
 }
 
 function LeyendaTermica({ maxKw }) {
+  const maximo = escalarPotencia(maxKw);
+  const medio = escalarPotencia(maxKw / 2);
   return (
     <Box
-      aria-label={`Escala de carga térmica por zona, de 0 a ${maxKw.toFixed(2)} kW`}
+      aria-label={`Escala de carga térmica por zona, de 0 a ${formatearPotencia(maxKw)}`}
       sx={{ position: 'absolute', left: 16, bottom: 16, display: 'flex', gap: 0.75, height: 150, pointerEvents: 'none', zIndex: 1 }}
     >
       <Box sx={{ width: 10, background: GRADIENTE_CSS, border: `1px solid ${SUPERFICIE.borde}` }} />
       <Stack justifyContent="space-between" sx={{ fontSize: 11, color: SUPERFICIE.tenue, fontVariantNumeric: 'tabular-nums' }}>
-        <span>{maxKw.toFixed(2)} kW</span>
-        <span>{(maxKw / 2).toFixed(2)}</span>
-        <span>0 kW</span>
+        <span>{formatoNumero(maximo.valor)} {maximo.unidad}</span>
+        <span>{formatoNumero(medio.valor)} {medio.unidad}</span>
+        <span>0 W</span>
       </Stack>
     </Box>
   );

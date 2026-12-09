@@ -54,6 +54,26 @@ test('admin con datos sin fuente documental recibe 400', async () => {
   assert.match((await respuesta.json()).error, /fuente_documental/);
 });
 
+test('admin con carga térmica null recibe 400', async () => {
+  const respuesta = await fetch(`${base}/electrodomesticos`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${tokenCon('admin')}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      nombre: 'Dispositivo de prueba',
+      zona_casa: 'sala',
+      es_por_defecto: false,
+      estado: 'Prendido',
+      potencia_activa_kw: 0.1,
+      consumo_standby_kw: null,
+      horas_uso_diario: 1,
+      carga_termica_kw: null,
+      fuente_documental: 'Estimación de prueba',
+    }),
+  });
+  assert.equal(respuesta.status, 400);
+  assert.match((await respuesta.json()).error, /carga_termica_kw/);
+});
+
 test('una predicción con estado inválido responde 400', async () => {
   const respuesta = await fetch(`${base}/predicciones`, {
     method: 'POST',

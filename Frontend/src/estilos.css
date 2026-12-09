@@ -20,6 +20,22 @@ html, body, #root { min-height: 100%; background: #000000; }
 }
 .etiqueta-zona__dato { font-size: 11px; color: #FFD500; margin-top: 2px; }
 
+.info-aparato {
+  display: grid;
+  gap: 3px;
+  min-width: 190px;
+  padding: 8px 10px;
+  color: #ECECEA;
+  background: rgba(23, 24, 27, 0.96);
+  border: 1px solid #34373D;
+  border-top: 2px solid #FFD500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  font: 12px/1.35 "Bahnschrift", "Segoe UI", system-ui, sans-serif;
+  white-space: nowrap;
+}
+.info-aparato strong { color: #FFF01F; font-size: 13px; }
+.info-aparato span { color: #ECECEA; }
+
 /* Control flotante del aparato seleccionado en la escena */
 .control-aparato {
   width: 232px;

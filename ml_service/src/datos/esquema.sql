@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS electrodomesticos (
                       CHECK (estado IN ('Prendido', 'Apagado/Conectado', 'Apagado/Desconectado')),
   -- Potencia eléctrica (kW), nunca energía (kWh).
   potencia_activa_kw  NUMERIC(8, 4) NOT NULL CHECK (potencia_activa_kw > 0),
-  consumo_standby_kw  NUMERIC(8, 4) NOT NULL CHECK (consumo_standby_kw >= 0),
+  consumo_standby_kw  NUMERIC(9, 6) NULL CHECK (consumo_standby_kw >= 0),
   horas_uso_diario    NUMERIC(5, 2) NOT NULL CHECK (horas_uso_diario >= 0 AND horas_uso_diario <= 24),
   -- Carga térmica en kW térmicos cuando el dispositivo está Prendido.
   carga_termica_kw    NUMERIC(8, 4) NOT NULL CHECK (carga_termica_kw >= 0),
@@ -29,3 +29,14 @@ CREATE TABLE IF NOT EXISTS electrodomesticos (
   actualizado_en      TIMESTAMPTZ   NOT NULL DEFAULT now(),
   CONSTRAINT standby_no_supera_activa CHECK (consumo_standby_kw <= potencia_activa_kw)
 );
+
+-- Conserva el standby opcional y estima los NULL térmicos heredados con factor 1:1
+-- respecto a la potencia activa antes de exigir el campo.
+UPDATE electrodomesticos
+SET carga_termica_kw = potencia_activa_kw
+WHERE carga_termica_kw IS NULL;
+
+ALTER TABLE electrodomesticos
+  ALTER COLUMN consumo_standby_kw TYPE NUMERIC(9, 6),
+  ALTER COLUMN consumo_standby_kw DROP NOT NULL,
+  ALTER COLUMN carga_termica_kw SET NOT NULL;

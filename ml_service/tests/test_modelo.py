@@ -39,6 +39,18 @@ class PruebasReglas(unittest.TestCase):
         self.assertEqual(reglas.carga_termica_segun_estado(self.dispositivo, reglas.DESCONECTADO), 0)
         self.assertEqual(reglas.horas_de_operacion(self.dispositivo, reglas.DESCONECTADO, "dias", 3), 0)
 
+    def test_standby_nulo_se_trata_como_no_disponible(self):
+        incompleto = {**self.dispositivo, "consumo_standby_kw": float("nan"),
+                      "carga_termica_kw": 0.8}
+        self.assertEqual(reglas.potencia_segun_estado(incompleto, reglas.CONECTADO), 0)
+
+    def test_carga_termica_nula_o_no_finita_se_rechaza(self):
+        for carga in (None, float("nan"), -0.1):
+            with self.subTest(carga=carga):
+                incompleto = {**self.dispositivo, "carga_termica_kw": carga}
+                with self.assertRaises(ValueError):
+                    reglas.carga_termica_segun_estado(incompleto, reglas.PRENDIDO)
+
     def test_horas_de_proyeccion(self):
         self.assertEqual(reglas.horas_de_operacion(self.dispositivo, reglas.PRENDIDO, "semanas", 1), 14)
         self.assertEqual(reglas.horas_de_operacion(self.dispositivo, reglas.CONECTADO, "dias", 1), 24)
@@ -49,9 +61,24 @@ class PruebasCargador(unittest.TestCase):
     def test_descarta_filas_sin_fuente_o_incompletas(self):
         sucio = pd.concat([CATALOGO_PRUEBA, pd.DataFrame([
             {**CATALOGO_PRUEBA.iloc[0].to_dict(), "id": 3, "fuente_documental": " "},
-            {**CATALOGO_PRUEBA.iloc[0].to_dict(), "id": 4, "carga_termica_kw": None},
         ])])
         self.assertEqual(list(limpiar_catalogo(sucio)["id"]), [1, 2])
+
+    def test_descarta_carga_termica_nula(self):
+        fila = CATALOGO_PRUEBA.iloc[0].to_dict()
+        fila["id"] = 3
+        fila["carga_termica_kw"] = None
+        resultado = limpiar_catalogo(pd.DataFrame([fila]))
+        self.assertEqual(list(resultado["id"]), [])
+
+    def test_modelo_entrena_con_standby_nulo(self):
+        catalogo = CATALOGO_PRUEBA.copy()
+        catalogo.loc[0, "consumo_standby_kw"] = None
+        limpio = limpiar_catalogo(catalogo)
+        modelo = ModeloKNN()
+        modelo.entrenar(limpio)
+        resultado = modelo.predecir(1, reglas.CONECTADO, "minutos", 60)
+        self.assertEqual(resultado["carga_termica_kw"], 0)
 
 
 class PruebasModelo(unittest.TestCase):

@@ -1,10 +1,11 @@
 import { Html, OrbitControls, RoundedBox } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AdditiveBlending } from 'three';
 import { Camion, Repartidor } from './Entrega3D.jsx';
 import { Casa, Entorno } from './Estructura.jsx';
 import { ALTO_MURO, ZONAS, colorTermico, posicionEnZona } from './zonas.js';
+import { formatearPotencia } from '../unidades.js';
 
 const ESTADOS = [
   { valor: 'Prendido', corto: 'Prendido' },
@@ -18,8 +19,6 @@ const ASPECTO = {
   'Apagado/Conectado': { cuerpo: '#5B7DCF', emisivo: '#014BA0', intensidad: 0.25, piloto: '#96B3FF' },
   'Apagado/Desconectado': { cuerpo: '#3A3D43', emisivo: '#000000', intensidad: 0, piloto: '#26282C' },
 };
-
-const formatoKw = (v) => v.toLocaleString('es-CO', { maximumFractionDigits: 3 });
 
 function PisoTermico({ zona, cargaKw, maxKw }) {
   const z = ZONAS[zona];
@@ -40,7 +39,7 @@ function EtiquetaZona({ zona, cargaKw }) {
     <Html position={[x, ALTO_MURO + 0.25, zz]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
       <div className="etiqueta-zona">
         <span className="etiqueta-zona__nombre">{z.nombre}</span>
-        <span className="etiqueta-zona__dato">{formatoKw(cargaKw)} kW de calor</span>
+        <span className="etiqueta-zona__dato">{formatearPotencia(cargaKw)} de calor</span>
       </div>
     </Html>
   );
@@ -60,7 +59,7 @@ function ControlAparato({ dispositivo, etiqueta, tasa, alCambiarEstado, alElimin
           <button type="button" className="control-aparato__cerrar" aria-label="Cerrar" onClick={alCerrar}>×</button>
         </div>
         <p className="control-aparato__dato">
-          {formatoKw(tasa?.potenciaKw ?? 0)} kW eléctricos y {formatoKw(tasa?.cargaKw ?? 0)} kW de calor (estimado)
+          {formatearPotencia(tasa?.potenciaKw ?? 0)} eléctricos y {formatearPotencia(tasa?.cargaKw ?? 0)} de calor (estimado)
         </p>
         <div className="control-aparato__estados" role="group" aria-label="Estado">
           {ESTADOS.map((e) => (
@@ -85,11 +84,44 @@ function ControlAparato({ dispositivo, etiqueta, tasa, alCambiarEstado, alElimin
   );
 }
 
+function InformacionAparato({ dispositivo, etiqueta, tasa }) {
+  const zona = ZONAS[dispositivo.zona]?.nombre ?? dispositivo.zona;
+  return (
+    <Html position={[0, 1.25, 0]} center zIndexRange={[20, 10]} style={{ pointerEvents: 'none' }}>
+      <div className="info-aparato" role="tooltip">
+        <strong>{etiqueta}</strong>
+        <span>{zona} · {dispositivo.estado}</span>
+        <span>Consumo eléctrico: {tasa ? formatearPotencia(tasa.potenciaKw) : 'Calculando…'}</span>
+        <span>Carga térmica: {tasa ? formatearPotencia(tasa.cargaKw) : 'Calculando…'}</span>
+      </div>
+    </Html>
+  );
+}
+
 function Aparato({ dispositivo, etiqueta, posicion, tasa, maxKw, seleccionado, alSeleccionar, alCambiarEstado, alEliminar }) {
+  const [mostrarInfo, setMostrarInfo] = useState(false);
+  const temporizadorHover = useRef(null);
   const cargaKw = tasa?.cargaKw ?? 0;
   const intensidad = Math.min(cargaKw / maxKw, 1);
   const colorCalor = useMemo(() => colorTermico(intensidad), [intensidad]);
   const a = ASPECTO[dispositivo.estado];
+
+  useEffect(() => () => clearTimeout(temporizadorHover.current), []);
+
+  const iniciarHover = () => {
+    document.body.style.cursor = 'pointer';
+    clearTimeout(temporizadorHover.current);
+    if (seleccionado) return;
+    temporizadorHover.current = setTimeout(() => setMostrarInfo(true), 1200);
+  };
+
+  const terminarHover = () => {
+    clearTimeout(temporizadorHover.current);
+    temporizadorHover.current = null;
+    setMostrarInfo(false);
+    document.body.style.cursor = '';
+  };
+
   return (
     <group position={posicion}>
       {/* Halo térmico: crece y se calienta con la carga estimada */}
@@ -101,9 +133,9 @@ function Aparato({ dispositivo, etiqueta, posicion, tasa, maxKw, seleccionado, a
       )}
       <RoundedBox
         args={[0.5, 0.7, 0.42]} radius={0.05} smoothness={3} position={[0, 0.35, 0]} castShadow
-        onClick={(e) => { e.stopPropagation(); alSeleccionar(dispositivo.uid); }}
-        onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
-        onPointerOut={() => { document.body.style.cursor = ''; }}
+        onClick={(e) => { e.stopPropagation(); terminarHover(); alSeleccionar(dispositivo.uid); }}
+        onPointerOver={iniciarHover}
+        onPointerOut={terminarHover}
       >
         <meshStandardMaterial color={a.cuerpo} emissive={a.emisivo} emissiveIntensity={a.intensidad} roughness={0.5} />
       </RoundedBox>
@@ -111,6 +143,9 @@ function Aparato({ dispositivo, etiqueta, posicion, tasa, maxKw, seleccionado, a
         <boxGeometry args={[0.3, 0.05, 0.01]} />
         <meshBasicMaterial color={a.piloto} />
       </mesh>
+      {mostrarInfo && !seleccionado && (
+        <InformacionAparato dispositivo={dispositivo} etiqueta={etiqueta} tasa={tasa} />
+      )}
       {seleccionado && (
         <>
           <mesh position={[0, 0.35, 0]}>

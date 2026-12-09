@@ -13,7 +13,7 @@ export const validarElectrodomestico = [
   body('es_por_defecto').isBoolean().withMessage('debe ser verdadero o falso').toBoolean(),
   body('estado').isIn(ESTADOS).withMessage(`debe ser uno de: ${ESTADOS.join(', ')}`),
   body('potencia_activa_kw').isFloat({ gt: 0, max: 100 }).withMessage('kW mayor que 0').toFloat(),
-  body('consumo_standby_kw').isFloat({ min: 0, max: 100 }).withMessage('kW desde 0').toFloat()
+  body('consumo_standby_kw').optional({ values: 'null' }).isFloat({ min: 0, max: 100 }).withMessage('kW desde 0').toFloat()
     .custom((valor, { req }) => valor <= Number(req.body.potencia_activa_kw))
     .withMessage('no puede superar la potencia activa'),
   body('horas_uso_diario').isFloat({ min: 0, max: 24 }).withMessage('entre 0 y 24 horas').toFloat(),

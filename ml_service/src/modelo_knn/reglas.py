@@ -6,6 +6,8 @@
 - Apagado/Desconectado: 0 kW, 0 kWh y 0 kW térmicos.
 """
 
+import math
+
 PRENDIDO = "Prendido"
 CONECTADO = "Apagado/Conectado"
 DESCONECTADO = "Apagado/Desconectado"
@@ -14,12 +16,20 @@ ESTADOS = (PRENDIDO, CONECTADO, DESCONECTADO)
 DIAS_POR_UNIDAD = {"dias": 1, "semanas": 7, "meses": 30}
 
 
+def _valor_opcional(dispositivo: dict, campo: str) -> float:
+    valor = dispositivo.get(campo)
+    if valor is None:
+        return 0.0
+    numero = float(valor)
+    return numero if math.isfinite(numero) else 0.0
+
+
 def potencia_segun_estado(dispositivo: dict, estado: str) -> float:
     """Potencia eléctrica (kW) que aporta el dispositivo en el estado dado."""
     if estado == PRENDIDO:
         return float(dispositivo["potencia_activa_kw"])
     if estado == CONECTADO:
-        return float(dispositivo["consumo_standby_kw"])
+        return _valor_opcional(dispositivo, "consumo_standby_kw")
     if estado == DESCONECTADO:
         return 0.0
     raise ValueError(f"Estado desconocido: {estado}")
@@ -27,12 +37,15 @@ def potencia_segun_estado(dispositivo: dict, estado: str) -> float:
 
 def carga_termica_segun_estado(dispositivo: dict, estado: str) -> float:
     """Carga térmica (kW térmicos) según el estado."""
-    carga = float(dispositivo["carga_termica_kw"])
+    valor = dispositivo.get("carga_termica_kw")
+    if valor is None or not math.isfinite(float(valor)) or float(valor) < 0:
+        raise ValueError("carga_termica_kw debe ser un número finito no negativo.")
+    carga = float(valor)
     if estado == PRENDIDO:
         return carga
     if estado == CONECTADO:
         activa = float(dispositivo["potencia_activa_kw"])
-        standby = float(dispositivo["consumo_standby_kw"])
+        standby = _valor_opcional(dispositivo, "consumo_standby_kw")
         return carga * standby / activa if activa > 0 else 0.0
     if estado == DESCONECTADO:
         return 0.0

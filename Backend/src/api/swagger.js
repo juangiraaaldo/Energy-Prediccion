@@ -9,9 +9,9 @@ const electrodomestico = {
     es_por_defecto: { type: 'boolean', description: 'true: aparece en la casa al iniciar y no se puede eliminar.' },
     estado: { type: 'string', enum: ['Prendido', 'Apagado/Conectado', 'Apagado/Desconectado'] },
     potencia_activa_kw: { type: 'number', description: 'Potencia de la ficha técnica en kW.' },
-    consumo_standby_kw: { type: 'number', description: 'Consumo en espera en kW.' },
+    consumo_standby_kw: { type: 'number', nullable: true, description: 'Consumo en espera en kW; puede ser null si no existe respaldo documental.' },
     horas_uso_diario: { type: 'number', description: 'Horas de uso por día según guía energética.' },
-    carga_termica_kw: { type: 'number', description: 'Carga térmica en kW térmicos estando Prendido.' },
+    carga_termica_kw: { type: 'number', description: 'Carga térmica estimada en kW térmicos estando Prendido; obligatoria, incluso si es una aproximación.' },
     fuente_documental: { type: 'string', description: 'Enlace o referencia de la ficha técnica.' },
   },
 };
