@@ -35,7 +35,7 @@ Aplicativo web que estima de forma aproximada el consumo energético (`kWh`) y l
 
 ### 1.3 Identidad visual
 
-Azules `#00003D`, `#00276C`, `#014BA0`, `#5B7DCF`, `#96B3FF` y amarillos `#FFF01F`, `#FFD500`, `#FFB703`, `#9E6B00`, `#543800`, sobre fondo predominantemente negro con superficies grises. Sin plantillas genéricas ni componentes no aprobados por el equipo.
+Azules `#00003D`, `#00276C`, `#014BA0`, `#5B7DCF`, `#96B3FF` y amarillos `#FFF01F`, `#FFD500`, `#FFB703`, `#9E6B00`, `#543800`, sobre superficies oscuras o claras. La aplicación permite alternar entre modo claro y oscuro, inicia en claro y conserva la selección en el navegador; ambos modos deben mantener la paleta azul/amarillo y contraste legible. Sin plantillas genéricas ni componentes no aprobados por el equipo.
 
 ### 1.4 Datos energéticos
 
@@ -83,7 +83,7 @@ El proyecto **NO** debe:
 6. Guardar contraseñas en texto plano.
 7. Mezclar ML, acceso a datos y presentación en una misma capa.
 8. Sustituir KNN o React Three Fiber sin aprobación del equipo.
-9. Cambiar la paleta, el KPI o las gráficas, o agregar funcionalidades, dependencias o servicios sin aprobación.
+9. Cambiar la paleta azul/amarillo, el KPI o las gráficas, o agregar funcionalidades, dependencias o servicios sin aprobación. El cambio entre superficies claras y oscuras de la aplicación está aprobado y no modifica los colores de marca.
 10. Declarar exitosas pruebas o procesos no ejecutados y verificados.
 
 ## 6. Seguridad y privacidad
@@ -118,3 +118,4 @@ Todo cambio de reglas, tecnologías, arquitectura o restricciones se registra, s
 | 2026-11-28 | Creación de la constitución | Equipo |
 | 2026-11-30 | Carga térmica, React Three Fiber, FastAPI interno y despliegue Vercel/Render/Supabase | Equipo |
 | 2026-12-02 | Síntesis y alineación con `PROJECT_SPEC.md`, `PLAN.md`, `TASKS.md` y `README.md` | Equipo |
+| 2026-12-10 | Alternancia persistente claro/oscuro en la aplicación, manteniendo la paleta azul/amarillo | Responsable del proyecto |

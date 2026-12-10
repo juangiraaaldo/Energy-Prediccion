@@ -100,13 +100,14 @@ function Muebles() {
 }
 
 /** Suelo con cuadrícula, andén hasta la puerta y calle por donde llega el camión. */
-export function Entorno() {
+export function Entorno({ modo }) {
   const zPuerta = (PUERTA_PRINCIPAL.z0 + PUERTA_PRINCIPAL.z1) / 2;
   return (
     <group>
       <Grid
         position={[0, -0.13, 0]} args={[120, 120]} infiniteGrid fadeDistance={55} fadeStrength={1.5}
-        cellSize={1} cellThickness={0.5} cellColor="#1C1E22" sectionSize={5} sectionThickness={0.8} sectionColor="#26282C"
+        cellSize={1} cellThickness={0.5} cellColor={modo === 'dark' ? '#1C1E22' : '#DCE1E8'}
+        sectionSize={5} sectionThickness={0.8} sectionColor={modo === 'dark' ? '#26282C' : '#C9D0DA'}
       />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.14, 0]} receiveShadow>
         <planeGeometry args={[120, 120]} />
@@ -117,7 +118,7 @@ export function Entorno() {
       {/* Calle */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[CALLE_X, -0.125, 0]} receiveShadow>
         <planeGeometry args={[3.2, 120]} />
-        <meshStandardMaterial color="#121316" />
+        <meshStandardMaterial color={modo === 'dark' ? '#121316' : '#D5DAE2'} />
       </mesh>
       {Array.from({ length: 20 }, (_, i) => (
         <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[CALLE_X + 1.35, -0.12, -40 + i * 4]}>

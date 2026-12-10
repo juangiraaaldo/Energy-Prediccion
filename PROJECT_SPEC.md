@@ -75,11 +75,17 @@ Estimar el consumo energético y la carga térmica de los electrodomésticos en 
 - **Entrada:** Petición autenticada con JWT de un usuario con rol administrador y datos validados del electrodoméstico.
 - **Salida:** Registro guardado/actualizado/eliminado en PostgreSQL y modelo KNN actualizado con los datos vigentes.
 
+### RF-05 — Alternar tema visual
+
+- **Descripción:** La aplicación permite alternar entre modo claro y oscuro sin modificar la paleta azul/amarillo definida en `CONSTITUTION.md`. El modo claro es el predeterminado y la selección se conserva en el navegador.
+- **Entrada:** El usuario activa el control para cambiar el tema.
+- **Salida:** La interfaz MUI, las gráficas Highcharts y la escena 3D reflejan el modo seleccionado; la preferencia se mantiene al recargar la aplicación.
+
 ## 6. Requisitos no funcionales
 
 - **RNF-01 (Rendimiento):** Las consultas de predicción y actualización de datos deben responder en menos de 2 segundos en pruebas locales sin trabar la escena 3D en React Three Fiber ni las gráficas de Highcharts.
 - **RNF-02 (Seguridad):** Contraseñas hasheadas con `bcrypt`, autenticación mediante JWT, validación de roles en el backend para operaciones administrativas, validación de entradas en la API y secretos/credenciales fuera del código en variables de entorno.
-- **RNF-03 (Usabilidad):** Interfaz con React y MUI siguiendo la paleta de azules y amarillos sobre fondo oscuro/gris definida en `CONSTITUTION.md`, distinguiendo claramente los estados y sin mostrar botón de eliminar en los dispositivos base.
+- **RNF-03 (Usabilidad):** Interfaz con React y MUI siguiendo la paleta azul/amarillo sobre superficies claras u oscuras definidas en `CONSTITUTION.md`, distinguiendo claramente los estados y sin mostrar botón de eliminar en los dispositivos base.
 - **RNF-04 (Mantenibilidad):** Código organizado por módulos y capas separadas (frontend, API/backend Express y servicio FastAPI/KNN en Python), documentado y con endpoints expuestos en Swagger.
 - **RNF-05 (Compatibilidad):** Funcionamiento en navegadores web modernos de escritorio (Chrome, Edge y Firefox) y despliegue operativo en Vercel (frontend), Render (backend Express y servicio FastAPI) y Supabase (PostgreSQL).
 
@@ -179,22 +185,23 @@ Energy-Prediccion/
 
 ## 12. Gestión de estado
 
-- **Estados que cambian:** Dispositivos activos en la casa, estado de cada uno (Prendido, Apagado/Conectado, Apagado/Desconectado), zona asignada automáticamente, cola/estado del camión y persona simulada, periodo seleccionado (hasta 60 min o días/semanas/meses), sesión/rol de usuario y resultados de predicción.
+- **Estados que cambian:** Dispositivos activos en la casa, estado de cada uno (Prendido, Apagado/Conectado, Apagado/Desconectado), zona asignada automáticamente, cola/estado del camión y persona simulada, periodo seleccionado (hasta 60 min o días/semanas/meses), modo visual (claro/oscuro), sesión/rol de usuario y resultados de predicción.
 - **Cómo se administrarán:** Estado en el frontend con React sincronizado con la escena 3D en React Three Fiber y el dashboard de Highcharts, consultando la API Express y el servicio KNN en Python/FastAPI cuando cambien dispositivos, estados o periodos.
 - **Si no aplica:** N/A 
 
 ## 13. Interfaz de usuario
 
 - **Tipo:** web
-- **Pantalla :** Modelo 3D de la casa en React Three Fiber con controles de dispositivos y, más abajo o integrado, el dashboard en Highcharts (KPI de consumo total en kWh, gráfica de líneas progresiva hasta 60 minutos y gráfica de barras) usando la paleta azul/amarillo sobre fondo negro y gris de CONSTITUTION.md.
+- **Pantalla :** Modelo 3D de la casa en React Three Fiber con controles de dispositivos y, más abajo o integrado, el dashboard en Highcharts (KPI de consumo total en kWh, gráfica de líneas progresiva hasta 60 minutos y gráfica de barras) usando la paleta azul/amarillo sobre superficies claras u oscuras de `CONSTITUTION.md`; incluye un control para alternar el modo.
 - **Accesibilidad básica:** Etiquetas claras en botones y selectores de estado, buen contraste visual, diferencia clara entre dispositivos base (sin botón de eliminar) y agregados, y aclaración visible de que los valores son estimaciones del modelo KNN.
 
 ## 14. Navegación y flujo
 
-1. Ver la casa en 3D con los dispositivos por defecto en sus estados iniciales (Prendido, Apagado/Conectado, Apagado/Desconectado).
+1. Ver la casa en 3D con los dispositivos por defecto en sus estados iniciales (Prendido, Apagado/Conectado, Apagado/Desconectado) en modo claro de forma predeterminada.
 2. Cambiar estados, agregar dispositivos (camión llega, deja paquete, persona simulada lo pone en su zona automática; si llegan más antes de que el camión llegue, van en el mismo camión) o eliminar dispositivos agregados.
 3. Seleccionar el periodo de predicción para calcular consumo (kWh) y carga térmica con KNN.
 4. Revisar el KPI total en kWh, la gráfica de líneas (hasta 60 min) y la gráfica de barras en Highcharts.
+5. Alternar entre los modos claro y oscuro; la aplicación conserva la preferencia en el navegador.
 
 ## 15. Persistencia de datos
 
@@ -247,6 +254,8 @@ El sistema **NO** debe:
 
 - **CA-05:** El CRUD administrativo solo responde a usuarios autenticados con rol admin y dispara el reentrenamiento de KNN en FastAPI al guardar cambios.
 
+- **CA-06:** El usuario puede alternar entre los modos claro y oscuro; la preferencia se conserva al recargar y el modo se aplica a MUI, Highcharts y la escena 3D.
+
 
 ## 20. Casos de prueba
 
@@ -255,6 +264,7 @@ El sistema **NO** debe:
 | CP-01 | RF-02 | El usuario agrega varios dispositivos y luego agrega otro antes de que el camión llegue | Todos llegan en el mismo camión, la persona simulada los ubica en su zona automática e inician en `Prendido` o `Apagado/Conectado` calculando consumo y carga térmica |
 | CP-02 | RF-03 | El usuario intenta eliminar todos los dispositivos de la casa | Los dispositivos por defecto no muestran botón de eliminar; el sistema solo elimina los dispositivos agregados y descuenta su consumo |
 | CP-03 | RF-04 | Un usuario sin rol administrador intenta crear, editar o eliminar un dispositivo del catálogo | El backend bloquea la solicitud por permisos/JWT y no modifica PostgreSQL ni reentrena el modelo KNN |
+| CP-04 | RF-05 | El usuario cambia el tema, recarga la aplicación y revisa la escena y dashboard | El tema elegido permanece y MUI, Highcharts y la escena 3D muestran el mismo modo |
 
 ## 21. Instrucciones para la IA
 

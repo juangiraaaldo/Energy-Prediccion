@@ -110,11 +110,11 @@ Organizar la construcción de **Energy-Prediccion** en tareas pequeñas, ordenad
 
 - **Objetivo:** construir la escena 3D con React Three Fiber, tema MUI, control de estados, protección de dispositivos por defecto y animación de entrega.
 - **Módulo:** Módulo 1 — Escena 3D, Entrega y Dashboard (Frontend)
-- **Requisito:** RF-01, RF-02, RF-03, RNF-03
+- **Requisito:** RF-01, RF-02, RF-03, RF-05, RNF-03
 - **Dependencias:** T01, T04
 - **Estado:** Pendiente
 
-- [ ] Configurar tema MUI con la paleta azul/amarillo y fondo negro/gris de `CONSTITUTION.md`.
+- [ ] Configurar tema MUI con la paleta azul/amarillo y permitir alternar entre superficies claras y oscuras de `CONSTITUTION.md`, conservando la preferencia en el navegador.
 - [ ] Crear escena 3D con React Three Fiber, zonas automáticas y dispositivos por defecto en sus estados iniciales.
 - [ ] Implementar cambio de estado, ocultar/impedir eliminar dispositivos por defecto y eliminar solo agregados.
 - [ ] Implementar camión, descarga en entrada, persona simulada ubicando en zona automática y agrupación en el mismo camión si llega otro pedido antes de que llegue.
@@ -127,7 +127,7 @@ Organizar la construcción de **Energy-Prediccion** en tareas pequeñas, ordenad
 
 - **Objetivo:** integrar Highcharts (KPI en `kWh`, gráfica de líneas progresiva hasta 60 min y barras), vista admin y conexión completa con el backend.
 - **Módulo:** Módulo 1 y Módulo 2
-- **Requisito:** RF-01, RF-04, RNF-01, RNF-03
+- **Requisito:** RF-01, RF-04, RF-05, RNF-01, RNF-03
 - **Dependencias:** T04, T05
 - **Estado:** Pendiente
 
@@ -151,9 +151,10 @@ Organizar la construcción de **Energy-Prediccion** en tareas pequeñas, ordenad
 - [x] Ejecutar `CP-03` (bloqueo de CRUD sin rol `admin`).
 - [x] Verificar `CA-01` a `CA-04` y reglas de manejo de errores.
 - [ ] Verificar `CA-05` con Backend, FastAPI y Supabase conectados localmente.
+- [ ] Verificar `CA-06` en los modos claro y oscuro, incluyendo persistencia y escena 3D/gráficas.
 - [x] Registrar resultados; no se reprodujeron defectos de interfaz en los flujos probados.
 
-**Criterio de finalización:** `CP-01`–`CP-03` y `CA-01`–`CA-05` ejecutados y documentados con evidencia.
+**Criterio de finalización:** `CP-01`–`CP-04` y `CA-01`–`CA-06` ejecutados y documentados con evidencia.
 
 **Evidencia:** CP-01 se probó en el Frontend local con respuestas de API simuladas: se pidieron dos dispositivos antes de la llegada, el estado mostró 2 paquetes en el mismo camión y, al terminar, ambos aparecieron en sus zonas asignadas con sus estados iniciales y aportes estimados. CP-02: los dispositivos por defecto no mostraron botón para quitar; se quitaron los dos agregados y la proyección bajó de 0.2225 kWh a 0.1525 kWh y luego a 0.151 kWh. CP-03: `npm --prefix Backend test` pasó 6/6; incluye 401 sin token y 403 con rol usuario. CA-01 a CA-04 y el manejo de error se comprobaron en el Frontend local con API simulada: el estado desconectado mostró 0 kW, conectado aplicó standby, el dashboard llegó a 60 minutos y un 503 mostró una alerta sin bloquear la interfaz. Las 14 pruebas ML pasan y `npm --prefix Frontend run build` finaliza correctamente. CA-05 queda pendiente de prueba integrada real: el `.env` local del Backend no tiene configuradas las credenciales de administrador ni `ML_TOKEN_INTERNO`, por lo que no se pudo comprobar el flujo autenticado de CRUD y reentrenamiento contra Supabase/FastAPI. Las pruebas de interfaz fueron locales y simuladas; no sustituyen esa integración.
 
