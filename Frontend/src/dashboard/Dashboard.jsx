@@ -4,7 +4,7 @@ import HighchartsReact from 'highcharts-react-official';
 import { useMemo } from 'react';
 import { FUENTE, FUENTE_CIFRAS, SUPERFICIE } from '../tema.js';
 import { escalarEnergia, escalarPotencia, formatoNumero, formatearEnergia } from '../unidades.js';
-import { baseGrafica } from './highchartsTema.js';
+import { crearBaseGrafica } from './highchartsTema.js';
 
 const NOMBRE_UNIDAD = { minutos: 'minutos', dias: 'días', semanas: 'semanas', meses: 'meses' };
 
@@ -25,7 +25,7 @@ const cifra = (color) => ({
   color, fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.01em',
 });
 
-export function Indicadores({ totalAcumuladoKwh, cargaTermicaKw, minuto, alReiniciar }) {
+export function Indicadores({ totalAcumuladoKwh, cargaTermicaKw, minuto, alReiniciar, modo }) {
   const completo = minuto >= 60;
   const energia = escalarEnergia(totalAcumuladoKwh);
   const calor = escalarPotencia(cargaTermicaKw);
@@ -33,7 +33,7 @@ export function Indicadores({ totalAcumuladoKwh, cargaTermicaKw, minuto, alReini
     <Paper component="section" aria-label="Indicadores" sx={{ p: 0, display: 'grid', gridTemplateColumns: '1.3fr 1fr', overflow: 'hidden' }}>
       <Box sx={{ p: 1.75, borderRight: `1px solid ${SUPERFICIE.borde}` }}>
         <Typography variant="body2" color="text.secondary">Energía consumida</Typography>
-        <Typography component="p" sx={cifra('#FFD500')}>
+        <Typography component="p" sx={cifra(modo === 'light' ? '#805700' : '#FFD500')}>
           {formatoNumero(energia.valor)}<Box component="span" sx={{ fontFamily: FUENTE, fontSize: '1rem', ml: 0.75, color: SUPERFICIE.tenue }}>{energia.unidad}</Box>
         </Typography>
         {/* Barra de la hora simulada: se llena hasta los 60 minutos */}
@@ -48,7 +48,7 @@ export function Indicadores({ totalAcumuladoKwh, cargaTermicaKw, minuto, alReini
       </Box>
       <Box sx={{ p: 1.75 }}>
         <Typography variant="body2" color="text.secondary">Calor emitido ahora</Typography>
-        <Typography component="p" sx={cifra('#96B3FF')}>
+        <Typography component="p" sx={cifra(modo === 'light' ? '#014BA0' : '#96B3FF')}>
           {formatoNumero(calor.valor)}
           <Box component="span" sx={{ fontFamily: FUENTE, fontSize: '1rem', ml: 0.75, color: SUPERFICIE.tenue }}>{calor.unidad}</Box>
         </Typography>
@@ -58,8 +58,9 @@ export function Indicadores({ totalAcumuladoKwh, cargaTermicaKw, minuto, alReini
   );
 }
 
-export function GraficaLineas({ casa, series, etiquetas }) {
+export function GraficaLineas({ casa, series, etiquetas, modo }) {
   const opciones = useMemo(() => {
+    const baseGrafica = crearBaseGrafica(modo);
     const maximoKwh = Math.max(0, ...Object.values(series).flatMap((puntos) => puntos.map(([, kwh]) => kwh)));
     const escala = escalarEnergia(maximoKwh);
     return {
@@ -75,7 +76,7 @@ export function GraficaLineas({ casa, series, etiquetas }) {
         data: (series[d.uid] ?? []).map(([minuto, kwh]) => [minuto, kwh * escala.factor]),
       })),
     };
-  }, [casa, series, etiquetas]);
+  }, [casa, series, etiquetas, modo]);
 
   return (
     <Panel titulo="Consumo en la última hora">
@@ -86,7 +87,7 @@ export function GraficaLineas({ casa, series, etiquetas }) {
   );
 }
 
-export function GraficaBarras({ casa, proyeccion, etiquetas, periodo, alCambiarPeriodo }) {
+export function GraficaBarras({ casa, proyeccion, etiquetas, periodo, alCambiarPeriodo, modo }) {
   const datos = useMemo(() => {
     const porUid = Object.fromEntries((proyeccion?.porDispositivo ?? []).map((p) => [p.uid, p.energiaKwh]));
     return casa
@@ -95,6 +96,7 @@ export function GraficaBarras({ casa, proyeccion, etiquetas, periodo, alCambiarP
   }, [casa, proyeccion, etiquetas]);
 
   const opciones = useMemo(() => {
+    const baseGrafica = crearBaseGrafica(modo);
     const maximoKwh = Math.max(0, ...datos.map((d) => d.valor));
     const escala = escalarEnergia(maximoKwh);
     return {
@@ -107,10 +109,13 @@ export function GraficaBarras({ casa, proyeccion, etiquetas, periodo, alCambiarP
       plotOptions: { bar: { borderWidth: 0, borderRadius: 1, animation: false } },
       series: [{
         name: 'Energía estimada',
-        data: datos.map((d, i) => ({ y: d.valor * escala.factor, color: i === 0 && d.valor > 0 ? '#FFB703' : '#5B7DCF' })),
+        data: datos.map((d, i) => ({
+          y: d.valor * escala.factor,
+          color: i === 0 && d.valor > 0 ? (modo === 'dark' ? '#FFB703' : '#805700') : '#5B7DCF',
+        })),
       }],
     };
-  }, [datos]);
+  }, [datos, modo]);
 
   const cambiar = (campo) => (e) => alCambiarPeriodo({ ...periodo, [campo]: e.target.value });
   const cantidades = { minutos: [15, 30, 60], dias: [1, 3, 7], semanas: [1, 2, 4], meses: [1, 3, 6, 12] };
@@ -138,7 +143,7 @@ export function GraficaBarras({ casa, proyeccion, etiquetas, periodo, alCambiarP
           <>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
               Proyección para {periodo.cantidad} {NOMBRE_UNIDAD[periodo.unidad]} con los estados actuales:{' '}
-              <Box component="strong" sx={{ color: '#FFD500' }}>{formatearEnergia(proyeccion?.totalKwh ?? 0)}</Box>
+              <Box component="strong" sx={{ color: modo === 'light' ? '#805700' : '#FFD500' }}>{formatearEnergia(proyeccion?.totalKwh ?? 0)}</Box>
             </Typography>
             <HighchartsReact highcharts={Highcharts} options={opciones} immutable />
           </>

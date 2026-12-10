@@ -177,7 +177,7 @@ function Encuadre() {
   return null;
 }
 
-export default function Casa3D({ casa, tasas, etiquetas, entrega, seleccionado, alSeleccionar, alCambiarEstado, alEliminar, maxKw }) {
+export default function Casa3D({ casa, tasas, etiquetas, entrega, seleccionado, alSeleccionar, alCambiarEstado, alEliminar, maxKw, modo }) {
   const { posiciones, cargaPorZona, conteoPorZona } = useMemo(() => {
     const porZona = {};
     for (const d of casa) (porZona[d.zona] ??= []).push(d);
@@ -202,16 +202,16 @@ export default function Casa3D({ casa, tasas, etiquetas, entrega, seleccionado, 
       onPointerMissed={() => alSeleccionar(null)}
       aria-label="Modelo 3D de la casa en corte con la carga térmica por zona"
     >
-      <color attach="background" args={['#000000']} />
-      <ambientLight intensity={0.35} />
-      <hemisphereLight args={['#96B3FF', '#000000', 0.45]} />
+      <color attach="background" args={[modo === 'dark' ? '#000000' : '#F3F5F8']} />
+      <ambientLight intensity={modo === 'dark' ? 0.35 : 0.65} />
+      <hemisphereLight args={['#96B3FF', modo === 'dark' ? '#000000' : '#E8ECF2', 0.45]} />
       <directionalLight
         position={[9, 16, 7]} intensity={1.15} castShadow
         shadow-mapSize={[2048, 2048]} shadow-camera-left={-15} shadow-camera-right={15}
         shadow-camera-top={15} shadow-camera-bottom={-15} shadow-bias={-0.0004}
       />
 
-      <Entorno />
+      <Entorno modo={modo} />
       <Casa />
 
       {Object.keys(ZONAS).map((zona) => (

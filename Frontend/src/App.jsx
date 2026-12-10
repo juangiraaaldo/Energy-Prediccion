@@ -37,7 +37,7 @@ function LeyendaTermica({ maxKw }) {
   );
 }
 
-export default function App() {
+export default function App({ modo, alCambiarTema }) {
   const sim = useSimulacion();
   const [seleccionado, setSeleccionado] = useState(null);
   const [adminAbierto, setAdminAbierto] = useState(false);
@@ -52,7 +52,7 @@ export default function App() {
   }, [sim.casa, sim.tasas]);
 
   return (
-    <Box sx={{ minHeight: '100vh', p: { xs: 1, md: 1.5 }, display: 'grid', gap: 1.5, gridTemplateRows: 'auto 1fr' }}>
+    <Box data-theme={modo} sx={{ minHeight: '100vh', p: { xs: 1, md: 1.5 }, display: 'grid', gap: 1.5, gridTemplateRows: 'auto 1fr' }}>
       <Stack
         component="header" direction={{ xs: 'column', md: 'row' }} alignItems={{ md: 'flex-end' }}
         justifyContent="space-between" gap={1.5} sx={{ px: 0.5, pt: 0.5 }}
@@ -63,10 +63,18 @@ export default function App() {
             Cuánta energía gastan y cuánto calor generan los aparatos de tu hogar, zona por zona.
           </Typography>
         </Box>
-        <Stack direction="row" gap={2} alignItems="center">
-          <Typography variant="body2" sx={{ color: '#FFB703', maxWidth: '46ch', borderLeft: '2px solid #FFB703', pl: 1.25 }}>
+        <Stack direction="row" gap={1.5} alignItems="center" flexWrap="wrap">
+          <Typography variant="body2" sx={{
+            color: modo === 'light' ? '#805700' : '#FFB703',
+            maxWidth: '46ch',
+            borderLeft: `2px solid ${modo === 'light' ? '#805700' : '#FFB703'}`,
+            pl: 1.25,
+          }}>
             Los valores son estimaciones del modelo KNN con datos de fichas técnicas, no mediciones reales.
           </Typography>
+          <Button variant="outlined" color="inherit" onClick={alCambiarTema} sx={{ flexShrink: 0 }}>
+            Cambiar a modo {modo === 'light' ? 'oscuro' : 'claro'}
+          </Button>
           <Button variant="outlined" color="inherit" onClick={() => setAdminAbierto(true)} sx={{ flexShrink: 0 }}>
             Administrar catálogo
           </Button>
@@ -94,6 +102,7 @@ export default function App() {
             <Suspense fallback={<Typography sx={{ p: 4, pt: 10 }} color="text.secondary">Cargando la casa…</Typography>}>
               <Casa3D
                 casa={sim.casa} tasas={sim.tasas} etiquetas={etiquetas} entrega={sim.entrega} maxKw={maxKw}
+                modo={modo}
                 seleccionado={seleccionado} alSeleccionar={setSeleccionado}
                 alCambiarEstado={sim.cambiarEstado} alEliminar={sim.eliminar}
               />
@@ -104,12 +113,12 @@ export default function App() {
         <Stack gap={1.5} sx={{ gridArea: 'lado', minWidth: 0 }}>
           <Indicadores
             totalAcumuladoKwh={sim.totalAcumuladoKwh} cargaTermicaKw={sim.cargaTermicaKw}
-            minuto={sim.minuto} alReiniciar={sim.reiniciar}
+            minuto={sim.minuto} alReiniciar={sim.reiniciar} modo={modo}
           />
-          <GraficaLineas casa={sim.casa} series={sim.series} etiquetas={etiquetas} />
+          <GraficaLineas casa={sim.casa} series={sim.series} etiquetas={etiquetas} modo={modo} />
           <GraficaBarras
             casa={sim.casa} proyeccion={sim.proyeccion} etiquetas={etiquetas}
-            periodo={sim.periodo} alCambiarPeriodo={sim.setPeriodo}
+            periodo={sim.periodo} alCambiarPeriodo={sim.setPeriodo} modo={modo}
           />
         </Stack>
 
@@ -117,6 +126,7 @@ export default function App() {
           <PanelDispositivos
             casa={sim.casa} tasas={sim.tasas} etiquetas={etiquetas} catalogo={sim.catalogo}
             cargandoCatalogo={sim.cargandoCatalogo} entrega={sim.entrega} seleccionado={seleccionado}
+            modo={modo}
             alSeleccionar={setSeleccionado} alCambiarEstado={sim.cambiarEstado} alEliminar={sim.eliminar}
             alPedir={sim.pedir} alAbrirAdmin={() => setAdminAbierto(true)}
           />

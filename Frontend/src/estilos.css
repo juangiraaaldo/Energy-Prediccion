@@ -1,4 +1,24 @@
-html, body, #root { min-height: 100%; background: #000000; }
+html, body, #root { min-height: 100%; }
+
+[data-theme="light"] {
+  --superficie-fondo: #F3F5F8;
+  --superficie-panel: #FFFFFF;
+  --superficie-elevado: #E8ECF2;
+  --superficie-borde: #CFD5DF;
+  --superficie-texto: #20242B;
+  --superficie-tenue: #596273;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --superficie-fondo: #000000;
+  --superficie-panel: #17181B;
+  --superficie-elevado: #222428;
+  --superficie-borde: #34373D;
+  --superficie-texto: #ECECEA;
+  --superficie-tenue: #9A9DA3;
+  color-scheme: dark;
+}
 
 /* Nombre de zona sobre la casa: letrero amarillo como en la señalética del plano */
 .etiqueta-zona {
@@ -97,3 +117,25 @@ html, body, #root { min-height: 100%; background: #000000; }
   cursor: pointer;
 }
 .enlace:hover { color: #FFF01F; }
+
+[data-theme="light"] .etiqueta-zona { text-shadow: 0 0 10px rgba(255, 183, 3, 0.5), 0 1px 2px #FFFFFF; }
+[data-theme="light"] .etiqueta-zona__nombre,
+[data-theme="light"] .etiqueta-zona__dato,
+[data-theme="light"] .info-aparato strong { color: #805700; }
+[data-theme="light"] .info-aparato,
+[data-theme="light"] .control-aparato {
+  color: #20242B;
+  background: rgba(255, 255, 255, 0.97);
+  border-color: #CFD5DF;
+  box-shadow: 0 8px 24px rgba(24, 36, 54, 0.2);
+}
+[data-theme="light"] .info-aparato span { color: #20242B; }
+[data-theme="light"] .control-aparato__cerrar,
+[data-theme="light"] .control-aparato__dato,
+[data-theme="light"] .control-aparato__estado,
+[data-theme="light"] .control-aparato__nota { color: #596273; }
+[data-theme="light"] .control-aparato__estado { border-color: #CFD5DF; }
+[data-theme="light"] .control-aparato__estado:hover { color: #20242B; background: #E8ECF2; }
+[data-theme="light"] .control-aparato__estado--desconectado[aria-pressed="true"] { color: #FFFFFF; }
+[data-theme="light"] .enlace { color: #014BA0; }
+[data-theme="light"] .enlace:hover { color: #805700; }

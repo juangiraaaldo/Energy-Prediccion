@@ -72,7 +72,7 @@ function FilaDispositivo({ d, tasa, etiqueta, seleccionado, alSeleccionar, alCam
 
 export default function PanelDispositivos({
   casa, tasas, etiquetas, catalogo, cargandoCatalogo, entrega, seleccionado,
-  alSeleccionar, alCambiarEstado, alEliminar, alPedir, alAbrirAdmin,
+  modo, alSeleccionar, alCambiarEstado, alEliminar, alPedir, alAbrirAdmin,
 }) {
   const [marcados, setMarcados] = useState([]);
   const disponibles = catalogo.filter((d) => !d.es_por_defecto);
@@ -109,7 +109,10 @@ export default function PanelDispositivos({
               <Box key={clave} component="section" aria-label={zona.nombre} sx={{ mb: 1.25 }}>
                 <Typography
                   variant="h3" component="h3"
-                  sx={{ mb: 0.5, pb: 0.5, borderBottom: `1px solid ${SUPERFICIE.borde}`, fontFamily: FUENTE_CIFRAS, fontSize: '1rem', color: '#FFD500' }}
+                  sx={{
+                    mb: 0.5, pb: 0.5, borderBottom: `1px solid ${SUPERFICIE.borde}`,
+                    fontFamily: FUENTE_CIFRAS, fontSize: '1rem', color: modo === 'light' ? '#805700' : '#FFD500',
+                  }}
                 >
                   {zona.nombre}
                 </Typography>
@@ -150,7 +153,7 @@ export default function PanelDispositivos({
           Implementar {marcados.length > 0 ? `(${marcados.length})` : ''}
         </Button>
         {aviso && (
-          <Typography variant="body2" role="status" sx={{ mt: 1.25, color: '#FFD500' }}>{aviso}</Typography>
+          <Typography variant="body2" role="status" sx={{ mt: 1.25, color: modo === 'light' ? '#805700' : '#FFD500' }}>{aviso}</Typography>
         )}
       </Paper>
     </Box>
